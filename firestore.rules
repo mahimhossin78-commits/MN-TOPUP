@@ -19,6 +19,10 @@ service cloud.firestore {
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
       allow update, delete: if isAdmin();
     }
+    match /publicStats/{id} {
+      allow read: if id == 'orders';
+      allow create, update, delete: if isAdmin;
+    }
     match /users/{uid} {
       allow create: if signedIn() && request.auth.uid == uid;
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
