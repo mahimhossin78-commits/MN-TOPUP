@@ -157,15 +157,29 @@ function App() {
       if (!current) { setIsAdmin(false); setOrders([]); return; }
       const adminUser = Boolean(env.VITE_ADMIN_UID && current.uid === env.VITE_ADMIN_UID);
       setIsAdmin(adminUser);
-      if (db) {
-        try {
-          const ordersQuery = adminUser ? query(collection(db,"orders")) : query(collection(db,"orders"),where("uid","==",current.uid));
-          const result = await getDocs(ordersQuery);
-          setOrders(result.docs.map(item=>({id:item.id,...item.data()})));
-        } catch (error) { console.error(error); notify("Could not load orders. Check Firestore indexes and rules."); }
-      }
     });
   },[]);
+
+  // Keep customer history and the owner's order queue live in real time.
+  useEffect(() => {
+    if (!db || !user) { setOrders([]); return undefined; }
+    const ordersQuery = isAdmin
+      ? query(collection(db,"orders"))
+      : query(collection(db,"orders"),where("uid","==",user.uid));
+    const stopOrders = onSnapshot(ordersQuery, snapshot => {
+      const next = snapshot.docs.map(item=>({id:item.id,...item.data()}));
+      next.sort((a,b) => {
+        const at = a.createdAt?.toMillis ? a.createdAt.toMillis() : new Date(a.createdAt || 0).getTime();
+        const bt = b.createdAt?.toMillis ? b.createdAt.toMillis() : new Date(b.createdAt || 0).getTime();
+        return bt-at;
+      });
+      setOrders(next);
+    }, error => {
+      console.error("Live order listener failed:",error);
+      notify(`Orders could not load: ${error.message}`);
+    });
+    return () => stopOrders();
+  },[user,isAdmin]);
 
   useEffect(() => {
     if (!db) return;
@@ -242,19 +256,34 @@ function App() {
     if (!db) return notify("Connect Firebase to submit and save real orders.");
     setBusy(true);
     try {
-      const first = cart[0];
+      const rawReference = transactionReference.trim();
+      const normalizedReference = rawReference.replace(/\s+/g,"").toUpperCase();
+      const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(normalizedReference));
+      const claimId = Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+      const orderRef = doc(collection(db,"orders"));
+      const claimRef = doc(db,"transactionClaims",claimId);
       const order = {
         uid:user.uid,email:user.email || "",playerId:playerId.trim(),serverId:serverId.trim(),
         productId:cart.map(item=>item.id).join(","),productName:cart.map(item=>item.name).join(", "),
-        price:total,paymentMethod,transactionReference:transactionReference.trim(),
+        price:total,paymentMethod,transactionReference:rawReference,transactionClaimId:claimId,
         status:"Pending",createdAt:serverTimestamp()
       };
-      const ref = await addDoc(collection(db,"orders"),order);
-      setOrders(current=>[{id:ref.id,...order,createdAt:new Date()},...current]);
+      await runTransaction(db,async transaction => {
+        const claimSnap = await transaction.get(claimRef);
+        if (claimSnap.exists()) throw new Error("এই Transaction ID আগে ব্যবহার করা হয়েছে। নতুন ও সঠিক Transaction ID দিন।");
+        transaction.set(orderRef,order);
+        transaction.set(claimRef,{uid:user.uid,orderId:orderRef.id,createdAt:serverTimestamp()});
+      });
       setCart([]);setCheckoutOpen(false);setPlayerId("");setServerId("");setTransactionReference("");
       setOrderSuccess(true);
-      notify("Order submitted. Status: Pending.");
-    } catch(error) { notify(error.message); }
+      notify("Order submitted successfully. Status: Pending.");
+    } catch(error) {
+      console.error("Order submission failed:",error);
+      const message = error.code === "permission-denied"
+        ? "Firebase Rules অনুমতি দেয়নি। নতুন Firestore Rules Publish করুন এবং Admin UID মিলিয়ে দেখুন।"
+        : (error.message || "অর্ডার জমা হয়নি। ইন্টারনেট ও Firebase সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।");
+      notify(message);
+    }
     finally { setBusy(false); }
   }
 
