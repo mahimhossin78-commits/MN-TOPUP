@@ -35,15 +35,69 @@ if (firebaseReady) {
 }
 
 const seedProducts = [
-  {id:"ffweekly",game:"Free Fire",name:"Weekly",amount:"Weekly Membership",price:158,badge:"MEMBERSHIP",image:"/packages/weekly.webp"},
-  {id:"ffmonthly",game:"Free Fire",name:"Monthly",amount:"Monthly Membership",price:790,badge:"MEMBERSHIP",image:"/packages/monthly.webp"},
-  {id:"fflevelup",game:"Free Fire",name:"Level Up Pass",amount:"Special membership pass",price:null,badge:"PASS",image:"/packages/monthly.webp"},
-  {id:"ff25",game:"Free Fire",name:"25 Diamond",amount:"25 💎",price:20,badge:"",image:"/packages/diamond-25.webp"},
-  {id:"ff50",game:"Free Fire",name:"50 Diamond",amount:"50 💎",price:35,badge:"POPULAR",image:"/packages/diamond-50.webp"},
-  {id:"ff115",game:"Free Fire",name:"115 Diamond",amount:"115 💎",price:79,badge:"",image:"/packages/diamond-115.webp"},
-  {id:"ff240",game:"Free Fire",name:"240 Diamond",amount:"240 💎",price:158,badge:"",image:"/packages/diamond-240.webp"},
-  {id:"ff1240",game:"Free Fire",name:"1240 Diamond",amount:"1240 💎",price:800,badge:"",image:"/packages/diamond-1240.webp"},
-  {id:"ff2530",game:"Free Fire",name:"2530 Diamond",amount:"2530 💎",price:1610,badge:"",image:"/packages/diamond-2530.webp"}
+  {"id": "ffwm_weekly", "game": "Free Fire", "name": "Weekly", "amount": "Weekly", "price": 158, "category": "weekly-monthly", "badge": "MEMBERSHIP", "image": "/packages/weekly.webp"},
+  {"id": "ffwm_weekly2", "game": "Free Fire", "name": "2X Weekly", "amount": "2X Weekly", "price": 316, "category": "weekly-monthly", "badge": "", "image": "/packages/weekly.webp"},
+  {"id": "ffwm_weekly3", "game": "Free Fire", "name": "3X Weekly", "amount": "3X Weekly", "price": 474, "category": "weekly-monthly", "badge": "", "image": "/packages/weekly.webp"},
+  {"id": "ffwm_weekly5", "game": "Free Fire", "name": "5X Weekly", "amount": "5X Weekly", "price": 790, "category": "weekly-monthly", "badge": "", "image": "/packages/weekly.webp"},
+  {"id": "ffwm_monthly", "game": "Free Fire", "name": "Monthly", "amount": "Monthly", "price": 790, "category": "weekly-monthly", "badge": "MEMBERSHIP", "image": "/packages/monthly.webp"},
+  {"id": "ffwm_monthly2", "game": "Free Fire", "name": "2X Monthly", "amount": "2X Monthly", "price": 1580, "category": "weekly-monthly", "badge": "", "image": "/packages/monthly.webp"},
+  {"id": "ffwm_weeklymonthly", "game": "Free Fire", "name": "1 Weekly + 1 Monthly", "amount": "1 Weekly + 1 Monthly", "price": 948, "category": "weekly-monthly", "badge": "", "image": "/packages/weekly.webp"},
+  {"id": "ffwm_weekly4monthly", "game": "Free Fire", "name": "4 Weekly + 1 Monthly", "amount": "4 Weekly + 1 Monthly", "price": 1422, "category": "weekly-monthly", "badge": "", "image": "/packages/weekly.webp"},
+  {"id": "ffwl_1", "game": "Free Fire", "name": "1X Weekly Lite", "amount": "1X Weekly Lite", "price": 40, "category": "weekly-lite", "badge": "WEEKLY LITE", "image": "/packages/weekly.webp"},
+  {"id": "ffwl_2", "game": "Free Fire", "name": "2X Weekly Lite", "amount": "2X Weekly Lite", "price": 80, "category": "weekly-lite", "badge": "WEEKLY LITE", "image": "/packages/weekly.webp"},
+  {"id": "ffwl_3", "game": "Free Fire", "name": "3X Weekly Lite", "amount": "3X Weekly Lite", "price": 120, "category": "weekly-lite", "badge": "WEEKLY LITE", "image": "/packages/weekly.webp"},
+  {"id": "ffwl_5", "game": "Free Fire", "name": "5X Weekly Lite", "amount": "5X Weekly Lite", "price": 200, "category": "weekly-lite", "badge": "WEEKLY LITE", "image": "/packages/weekly.webp"},
+  {"id": "ffpass_6", "game": "Free Fire", "name": "Level Up Package - Level 6", "amount": "Level 6", "price": 40, "category": "level-up", "badge": "LEVEL UP PASS", "image": "/packages/level-up.webp"},
+  {"id": "ffpass_10", "game": "Free Fire", "name": "Level Up Package - Level 10", "amount": "Level 10", "price": 70, "category": "level-up", "badge": "LEVEL UP PASS", "image": "/packages/level-up.webp"},
+  {"id": "ffpass_15", "game": "Free Fire", "name": "Level Up Package - Level 15", "amount": "Level 15", "price": 70, "category": "level-up", "badge": "LEVEL UP PASS", "image": "/packages/level-up.webp"},
+  {"id": "ffpass_20", "game": "Free Fire", "name": "Level Up Package - Level 20", "amount": "Level 20", "price": 70, "category": "level-up", "badge": "LEVEL UP PASS", "image": "/packages/level-up.webp"},
+  {"id": "ffpass_25", "game": "Free Fire", "name": "Level Up Package - Level 25", "amount": "Level 25", "price": 70, "category": "level-up", "badge": "LEVEL UP PASS", "image": "/packages/level-up.webp"},
+  {"id": "ffpass_30", "game": "Free Fire", "name": "Level Up Package - Level 30", "amount": "Level 30", "price": 100, "category": "level-up", "badge": "LEVEL UP PASS", "image": "/packages/level-up.webp"},
+  {"id": "ffpass_full", "game": "Free Fire", "name": "Full Level Up (1270 Diamond)", "amount": "1270 Diamond", "price": 400, "category": "level-up", "badge": "FULL PASS", "image": "/packages/level-up.webp"},
+  {"id": "ffdia_25", "game": "Free Fire", "name": "25 Diamond", "amount": "25 💎", "price": 22, "category": "diamonds", "badge": "", "image": "/packages/diamond-25.webp"},
+  {"id": "ffdia_50", "game": "Free Fire", "name": "50 Diamond", "amount": "50 💎", "price": 36, "category": "diamonds", "badge": "POPULAR", "image": "/packages/diamond-50.webp"},
+  {"id": "ffdia_115", "game": "Free Fire", "name": "115 Diamond", "amount": "115 💎", "price": 79, "category": "diamonds", "badge": "", "image": "/packages/diamond-115.webp"},
+  {"id": "ffdia_240", "game": "Free Fire", "name": "240 Diamond", "amount": "240 💎", "price": 158, "category": "diamonds", "badge": "", "image": "/packages/diamond-240.webp"},
+  {"id": "ffdia_355", "game": "Free Fire", "name": "355 Diamond", "amount": "355 💎", "price": 237, "category": "diamonds", "badge": "", "image": "/packages/diamond-115.webp"},
+  {"id": "ffdia_480", "game": "Free Fire", "name": "480 Diamond", "amount": "480 💎", "price": 316, "category": "diamonds", "badge": "", "image": "/packages/diamond-240.webp"},
+  {"id": "ffdia_505", "game": "Free Fire", "name": "505 Diamond", "amount": "505 💎", "price": 338, "category": "diamonds", "badge": "", "image": "/packages/diamond-115.webp"},
+  {"id": "ffdia_610", "game": "Free Fire", "name": "610 Diamond", "amount": "610 💎", "price": 400, "category": "diamonds", "badge": "", "image": "/packages/diamond-240.webp"},
+  {"id": "ffdia_850", "game": "Free Fire", "name": "850 Diamond", "amount": "850 💎", "price": 558, "category": "diamonds", "badge": "", "image": "/packages/diamond-1240.webp"},
+  {"id": "ffdia_1090", "game": "Free Fire", "name": "1090 Diamond", "amount": "1090 💎", "price": 716, "category": "diamonds", "badge": "", "image": "/packages/diamond-1240.webp"},
+  {"id": "ffdia_1240", "game": "Free Fire", "name": "1240 Diamond", "amount": "1240 💎", "price": 795, "category": "diamonds", "badge": "", "image": "/packages/diamond-1240.webp"},
+  {"id": "ffdia_2530", "game": "Free Fire", "name": "2530 Diamond", "amount": "2530 💎", "price": 1590, "category": "diamonds", "badge": "", "image": "/packages/diamond-2530.webp"},
+  {"id": "ffdia_5060", "game": "Free Fire", "name": "5060 Diamond", "amount": "5060 💎", "price": 3200, "category": "diamonds", "badge": "", "image": "/packages/diamond-2530.webp"},
+  {"id": "ffdia_10120", "game": "Free Fire", "name": "10120 Diamond", "amount": "10120 💎", "price": 6400, "category": "diamonds", "badge": "", "image": "/packages/diamond-2530.webp"}
+  ,{"id":"fflike_200","game":"Free Fire","name":"200 Likes · Instant Delivery","amount":"200 Likes","price":25,"category":"likes","badge":"INSTANT","image":"/categories/like-topup.jpg"}
+  ,{"id":"fflike_400","game":"Free Fire","name":"400 Likes · 2 Days","amount":"400 Likes","price":50,"category":"likes","badge":"2 DAYS","image":"/categories/like-topup.jpg"}
+  ,{"id":"fflike_600","game":"Free Fire","name":"600 Likes · 3 Days","amount":"600 Likes","price":75,"category":"likes","badge":"3 DAYS","image":"/categories/like-topup.jpg"}
+  ,{"id":"fflike_1400","game":"Free Fire","name":"1400 Likes · 7 Days","amount":"1400 Likes","price":215,"category":"likes","badge":"7 DAYS","image":"/categories/like-topup.jpg"}
+  ,{"id":"fflike_3000","game":"Free Fire","name":"3000 Likes · 15 Days","amount":"3000 Likes","price":435,"category":"likes","badge":"15 DAYS","image":"/categories/like-topup.jpg"}
+  ,{"id":"fflike_6000","game":"Free Fire","name":"6000 Likes · 1 Month","amount":"6000 Likes","price":825,"category":"likes","badge":"1 MONTH","image":"/categories/like-topup.jpg"}
+  ,{"id":"fflike_12000","game":"Free Fire","name":"12000 Likes · 2 Months","amount":"12000 Likes","price":1575,"category":"likes","badge":"2 MONTHS","image":"/categories/like-topup.jpg"}
+  ,{"id":"fflike_18000","game":"Free Fire","name":"18000 Likes · 3 Months","amount":"18000 Likes","price":2325,"category":"likes","badge":"3 MONTHS","image":"/categories/like-topup.jpg"}
+  ,{"id":"fflike_36000","game":"Free Fire","name":"36000 Likes · 6 Months","amount":"36000 Likes","price":4500,"category":"likes","badge":"6 MONTHS","image":"/categories/like-topup.jpg"}
+  ,{"id":"fflike_73000","game":"Free Fire","name":"73000 Likes · 1 Year","amount":"73000 Likes","price":8900,"category":"likes","badge":"1 YEAR","image":"/categories/like-topup.jpg"}
+  ,{"id":"ffindo_5","game":"Free Fire","name":"5 Diamond (Indonesia)","amount":"5 💎 · Indo UID","price":10,"category":"indonesia","badge":"INDONESIA UID","image":"/categories/indonesia-uid.jpg"}
+  ,{"id":"ffindo_50","game":"Free Fire","name":"50 Diamond (Indonesia)","amount":"50 💎 · Indo UID","price":65,"category":"indonesia","badge":"INDONESIA UID","image":"/categories/indonesia-uid.jpg"}
+  ,{"id":"ffindo_70","game":"Free Fire","name":"70 Diamond (Indonesia)","amount":"70 💎 · Indo UID","price":90,"category":"indonesia","badge":"INDONESIA UID","image":"/categories/indonesia-uid.jpg"}
+  ,{"id":"ffindo_140","game":"Free Fire","name":"140 Diamond (Indonesia)","amount":"140 💎 · Indo UID","price":180,"category":"indonesia","badge":"INDONESIA UID","image":"/categories/indonesia-uid.jpg"}
+  ,{"id":"ffindo_355","game":"Free Fire","name":"355 Diamond (Indonesia)","amount":"355 💎 · Indo UID","price":445,"category":"indonesia","badge":"INDONESIA UID","image":"/categories/indonesia-uid.jpg"}
+  ,{"id":"ffindo_720","game":"Free Fire","name":"720 Diamond (Indonesia)","amount":"720 💎 · Indo UID","price":890,"category":"indonesia","badge":"INDONESIA UID","image":"/categories/indonesia-uid.jpg"}
+  ,{"id":"ffindo_7290","game":"Free Fire","name":"7290 Diamond (Indonesia)","amount":"7290 💎 · Indo UID","price":8740,"category":"indonesia","badge":"INDONESIA UID","image":"/categories/indonesia-uid.jpg"}
+  ,{"id":"ffindo_bp","game":"Free Fire","name":"BP Card (Indonesia)","amount":"BP Card · Indo UID","price":418,"category":"indonesia","badge":"INDONESIA UID","image":"/categories/indonesia-uid.jpg"}
+  ,{"id":"ffindo_weekly","game":"Free Fire","name":"Weekly (Indonesia)","amount":"Weekly · Indo UID","price":255,"category":"indonesia","badge":"INDONESIA UID","image":"/categories/indonesia-uid.jpg"}
+  ,{"id":"ffindo_monthly","game":"Free Fire","name":"Monthly (Indonesia)","amount":"Monthly · Indo UID","price":800,"category":"indonesia","badge":"INDONESIA UID","image":"/categories/indonesia-uid.jpg"}
+  ,{"id":"ffguild_4","game":"Free Fire","name":"4 Glory Bot","amount":"4 Glory Bot","price":139,"category":"guild-glory","badge":"GUILD GLORY","image":"/categories/guild-glory.jpg"}
+  ,{"id":"ffguild_8","game":"Free Fire","name":"8 Glory Bot","amount":"8 Glory Bot","price":278,"category":"guild-glory","badge":"GUILD GLORY","image":"/categories/guild-glory.jpg"}
+  ,{"id":"ffguild_12","game":"Free Fire","name":"12 Glory Bot","amount":"12 Glory Bot","price":417,"category":"guild-glory","badge":"GUILD GLORY","image":"/categories/guild-glory.jpg"}
+  ,{"id":"ffguild_16","game":"Free Fire","name":"16 Glory Bot","amount":"16 Glory Bot","price":556,"category":"guild-glory","badge":"GUILD GLORY","image":"/categories/guild-glory.jpg"}
+  ,{"id":"ffpremium_25","game":"Free Fire","name":"Premium User · 25 Diamond","amount":"25 💎","price":18,"category":"premium-user","badge":"PREMIUM ONLY","image":"/categories/premium-user.jpg","locked":true}
+  ,{"id":"ffpremium_weekly","game":"Free Fire","name":"Premium User · Weekly","amount":"Weekly","price":153,"category":"premium-user","badge":"PREMIUM ONLY","image":"/categories/premium-user.jpg","locked":true}
+  ,{"id":"ffpremium_monthly","game":"Free Fire","name":"Premium User · Monthly","amount":"Monthly","price":760,"category":"premium-user","badge":"PREMIUM ONLY","image":"/categories/premium-user.jpg","locked":true}
+  ,{"id":"ffpremium_lite","game":"Free Fire","name":"Premium User · Weekly Lite","amount":"Weekly Lite","price":38,"category":"premium-user","badge":"PREMIUM ONLY","image":"/categories/premium-user.jpg","locked":true}
+  ,{"id":"fffriday_weekly","game":"Free Fire","name":"Friday Offer · Weekly","amount":"Weekly","price":152,"category":"friday-offer","badge":"OUT OF STOCK","image":"/categories/friday-offer.jpg","locked":true}
+  ,{"id":"fffriday_monthly","game":"Free Fire","name":"Friday Offer · Monthly","amount":"Monthly","price":760,"category":"friday-offer","badge":"OUT OF STOCK","image":"/categories/friday-offer.jpg","locked":true}
 ];
 const money = value => `৳${Number(value || 0).toLocaleString("en-BD")}`;
 
@@ -69,6 +123,7 @@ function App() {
   const [transactionReference,setTransactionReference] = useState("");
   const [busy,setBusy] = useState(false);
   const [toast,setToast] = useState("");
+  const isFriday = new Date().getDay() === 5;
 
   const notify = message => { setToast(message); window.setTimeout(()=>setToast(""),3600); };
 
@@ -92,9 +147,9 @@ function App() {
 
   useEffect(() => {
     if (!db) return;
-    getDocs(collection(db,"products")).then(snapshot => {
+    getDocs(query(collection(db,"products"),where("active","==",true))).then(snapshot => {
       if (!snapshot.empty) {
-        const customFreeFire = snapshot.docs.map(item=>({id:item.id,...item.data()})).filter(p=>p.active !== false && p.game === "Free Fire" && p.custom === true);
+        const customFreeFire = snapshot.docs.map(item=>({id:item.id,...item.data()})).filter(p=>p.active !== false && p.game === "Free Fire" && p.custom === true).map(p=>({...p,category:p.category || "diamonds",image:p.image || "/packages/diamond-50.webp"}));
         setProducts([...seedProducts,...customFreeFire]);
       }
     }).catch(error=>console.warn("Using sample catalog:",error.message));
@@ -107,8 +162,17 @@ function App() {
     `${p.name} ${p.amount}`.toLowerCase().includes(search.toLowerCase())
   ),[products,search]);
   const total = cart.reduce((sum,item)=>sum+Number(item.price),0);
-  const membershipProducts = shownProducts.filter(p=>/weekly|monthly|level up/i.test(p.name));
-  const diamondProducts = shownProducts.filter(p=>!/weekly|monthly|level up/i.test(p.name));
+  const packageGroups = [
+    {id:"weekly-monthly",eyebrow:"01 / MEMBERSHIPS",title:"Weekly & Monthly",items:shownProducts.filter(p=>p.category==="weekly-monthly")},
+    {id:"weekly-lite",eyebrow:"02 / WEEKLY LITE",title:"Weekly Lite",items:shownProducts.filter(p=>p.category==="weekly-lite")},
+    {id:"level-up",eyebrow:"03 / LEVEL UP PASS",title:"Level Up Pass",items:shownProducts.filter(p=>p.category==="level-up")},
+    {id:"diamonds",eyebrow:"04 / DIAMOND TOP-UP",title:"Diamond Packages",items:shownProducts.filter(p=>p.category==="diamonds")},
+    {id:"likes",eyebrow:"05 / FREE FIRE PROFILE",title:"Like Packages",items:shownProducts.filter(p=>p.category==="likes")},
+    {id:"indonesia",eyebrow:"06 / INDONESIA UID",title:"Indonesia Server Packages",items:shownProducts.filter(p=>p.category==="indonesia")},
+    {id:"guild-glory",eyebrow:"07 / GUILD SERVICE",title:"Guild Glory Bot",items:shownProducts.filter(p=>p.category==="guild-glory")},
+    {id:"premium-user",eyebrow:"08 / PREMIUM ACCESS",title:"Premium User Packages",items:shownProducts.filter(p=>p.category==="premium-user")},
+    {id:"friday-offer",eyebrow:"09 / FRIDAY ONLY",title:"Friday Offer",items:shownProducts.filter(p=>p.category==="friday-offer")}
+  ];
 
   async function handleAuth(event) {
     event.preventDefault();
@@ -159,8 +223,8 @@ function App() {
     const data = Object.fromEntries(new FormData(form).entries());
     try {
       const ref = doc(collection(db,"products"));
-      await setDoc(ref,{name:data.name,game:"Free Fire",amount:data.amount || data.name,price:Number(data.price),badge:data.badge || "",active:true,custom:true});
-      setProducts(current=>[...current,{id:ref.id,name:data.name,game:"Free Fire",amount:data.amount || data.name,price:Number(data.price),badge:data.badge || "",custom:true}]);
+      await setDoc(ref,{name:data.name,game:"Free Fire",category:"diamonds",image:"/packages/diamond-50.webp",amount:data.amount || data.name,price:Number(data.price),badge:data.badge || "",active:true,custom:true});
+      setProducts(current=>[...current,{id:ref.id,name:data.name,game:"Free Fire",category:"diamonds",image:"/packages/diamond-50.webp",amount:data.amount || data.name,price:Number(data.price),badge:data.badge || "",custom:true}]);
       form.reset(); notify("Product added.");
     } catch(error) { notify(error.message); }
   }
@@ -233,7 +297,7 @@ function App() {
           <h1>POWER UP.<br/><em>PLAY ON.</em></h1>
           <p>Free Fire diamonds and memberships for Bangladesh. Choose your package, enter your Player ID and track your order.</p>
           <div className="hero-actions"><a className="btn-primary" href="#games">Explore packages <ArrowRight size={17}/></a><a className="btn-quiet" href="#steps">How it works <ArrowRight size={15}/></a></div>
-          <div className="hero-metrics"><div><b>Free Fire</b><span>BD Server packages</span></div><div><b>{seedProducts.length} Packs</b><span>Available options</span></div><div><b>{completedCount.toLocaleString("en-BD")}+</b><span>Orders completed</span></div></div>
+          <div className="hero-metrics"><div><b>Free Fire</b><span>BD Server packages</span></div><div><b>{seedProducts.length} Packs</b><span>Available options</span></div><div><b>{completedCount.toLocaleString("en-BD")}</b><span>Orders completed</span></div></div>
         </div>
         <div className="hero-visual"><div className="halo halo-a"></div><div className="halo halo-b"></div><div className="ring ring-a"></div><div className="ring ring-b"></div>
           <div className="float-label label-a"><Flame size={15}/> GAME ON</div><div className="float-label label-b"><BadgeCheck size={15}/> TOP-UP STORE</div>
@@ -245,13 +309,31 @@ function App() {
 
       <section className="benefits"><div><ShieldCheck/><span><b>Account-first orders</b><small>Orders linked to your account</small></span></div><div><Zap/><span><b>Simple checkout</b><small>Clear steps, less friction</small></span></div><div><Headphones/><span><b>Customer support</b><small>Help when you need it</small></span></div><div><BadgeCheck/><span><b>Order tracking</b><small>See your latest status</small></span></div></section>
 
-      <section className="section" id="games"><div className="section-title"><div><div className="eyebrow">FREE FIRE • BANGLADESH SERVER</div><h2>Free Fire <em>Top-Up</em></h2><p>Select a diamond or membership package below.</p></div><label className="search"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search Free Fire packages"/></label></div>
-        <div className="filters"><button className="selected"><Flame size={15}/> Free Fire Bangladesh</button></div>
-        {membershipProducts.length>0&&<div className="package-group"><div className="package-group-title"><span>01 / MEMBERSHIPS</span><h3>Weekly, Monthly & <em>Level Up Pass</em></h3></div><div className="products">{membershipProducts.map((p,index)=><article className="product" key={p.id} style={{"--i":index}}><div className="product-art ff"><img src={p.image || "/packages/monthly.webp"} alt={`${p.name} package artwork`} loading="lazy"/><span className="game-label">FREE FIRE · BD SERVER</span>{p.badge&&<span className="badge">{p.badge}</span>}</div><div className="product-body"><b>{p.name}</b><small>{p.amount}</small><div className="product-bottom"><strong>{p.price ? money(p.price) : "Price soon"}</strong><button disabled={!p.price} onClick={()=>{setCart(c=>[...c,p]);notify(`${p.name} added to cart`)}}><Plus size={15}/> {p.price ? "Add" : "Soon"}</button></div></div></article>)}</div></div>}{diamondProducts.length>0&&<div className="package-group"><div className="package-group-title"><span>02 / DIAMOND TOP-UP</span><h3>Diamond <em>Packages</em></h3></div><div className="products">{diamondProducts.map((p,index)=><article className="product" key={p.id} style={{"--i":index}}><div className="product-art ff"><img src={p.image || "/packages/diamond-50.webp"} alt={`${p.name} package artwork`} loading="lazy"/><span className="game-label">FREE FIRE · BD SERVER</span>{p.badge&&<span className="badge">{p.badge}</span>}</div><div className="product-body"><b>{p.name}</b><small>{p.amount}</small><div className="product-bottom"><strong>{p.price ? money(p.price) : "Price soon"}</strong><button disabled={!p.price} onClick={()=>{setCart(c=>[...c,p]);notify(`${p.name} added to cart`)}}><Plus size={15}/> {p.price ? "Add" : "Soon"}</button></div></div></article>)}</div></div>}
-        {!shownProducts.length&&<div className="empty">No matching packages found.</div>}
+      <section className="category-showcase" aria-label="Free Fire categories">
+        <div className="category-heading"><div><div className="eyebrow">BROWSE BY CATEGORY</div><h2>Choose your <em>top-up</em></h2><p>Free Fire Bangladesh and selected UID categories.</p></div><span className="category-count">06 CATEGORIES</span></div>
+        <div className="category-grid">
+          <a className="category-tile" href="#group-weekly-monthly"><img src="/categories/weekly-monthly.jpg" alt="Weekly and Monthly"/><span><b>Weekly / Monthly</b><small>Membership packages</small></span><ArrowRight/></a>
+          <a className="category-tile" href="#group-weekly-lite"><img src="/categories/weekly-lite.jpg" alt="Weekly Lite"/><span><b>Weekly Lite</b><small>Lite membership</small></span><ArrowRight/></a>
+          <a className="category-tile" href="#group-level-up"><img src="/categories/level-up-pass.jpg" alt="Level Up Pass"/><span><b>Level Up Pass</b><small>Level-based packages</small></span><ArrowRight/></a>
+          <a className="category-tile" href="#group-diamonds"><img src="/categories/uid-topup-bd.jpg" alt="UID Topup Bangladesh"/><span><b>UID Top-Up · BD</b><small>Diamond packages</small></span><ArrowRight/></a>
+          <a className="category-tile" href="#group-likes"><img src="/categories/like-topup.jpg" alt="Like Topup"/><span><b>Like Top-Up</b><small>Free Fire profile likes</small></span><ArrowRight/></a>
+          <a className="category-tile" href="#group-indonesia"><img src="/categories/indonesia-uid.jpg" alt="Indonesia UID"/><span><b>Indonesia UID</b><small>Free Fire Indonesia server</small></span><ArrowRight/></a>
+        </div>
       </section>
 
-      <section className="promo" id="offers"><div className="promo-star">✦</div><div><div className="eyebrow">FREE FIRE SPECIAL OFFERS</div><h2>More diamonds. <em>More play.</em></h2><p>Choose from the Free Fire Bangladesh packages listed above.</p></div><a className="btn-outline" href="#games">Browse packages <ArrowRight size={16}/></a></section>
+      <section className="section" id="games"><div className="section-title"><div><div className="eyebrow">FREE FIRE • BANGLADESH SERVER</div><h2>Free Fire <em>Top-Up</em></h2><p>Select a diamond or membership package below.</p></div><label className="search"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search Free Fire packages"/></label></div>
+        <div className="filters"><button className="selected"><Flame size={15}/> Free Fire Bangladesh</button></div>
+        {packageGroups.map(group=>group.items.length>0&&<div className="package-group" id={`group-${group.id}`} key={group.id}>
+          <div className="package-group-title"><span>{group.eyebrow}</span><h3>{group.title.split(" ")[0]} <em>{group.title.split(" ").slice(1).join(" ")}</em></h3></div>
+          <div className="products">{group.items.map((p,index)=><article className="product" key={p.id} style={{"--i":index}}>
+            <div className="product-art ff"><img src={p.image || "/packages/diamond-50.webp"} alt={`${p.name} package artwork`} loading="lazy"/><span className="game-label">FREE FIRE · BD SERVER</span>{p.badge&&<span className="badge">{p.badge}</span>}</div>
+            <div className="product-body"><b>{p.name}</b><small>{p.amount}</small><div className="product-bottom"><strong>{money(p.price)}</strong><button disabled={p.locked===true} onClick={()=>{setCart(c=>[...c,p]);notify(`${p.name} added to cart`)}}>{p.locked?<X size={14}/>:<Plus size={15}/>} {p.locked?"Unavailable":"Add"}</button></div></div>
+          </article>)}</div>
+        </div>)}
+        {!shownProducts.length&&<div className="empty">No matching Free Fire packages found.</div>}
+      </section>
+
+      <section className="offers-section" id="offers"><div className="category-heading"><div><div className="eyebrow">SPECIAL OFFERS</div><h2>Limited-time <em>events</em></h2><p>Offer artwork and categories based on your reference screenshots.</p></div></div><div className="offer-grid"><a className="offer-tile" href="#group-guild-glory"><img src="/categories/guild-glory.jpg" alt="Guild Glory Bot offer"/><span><b>Guild Glory Bot</b><small>Offer details need confirmation</small></span></a><a className="offer-tile" href="#group-premium-user"><img src="/categories/premium-user.jpg" alt="Premium User offer"/><span><b>Premium User</b><small>See available memberships</small></span></a><a className={isFriday?"offer-tile":"offer-tile offer-locked"} href={isFriday?"#group-friday-offer":undefined} aria-disabled={!isFriday} onClick={e=>{if(!isFriday){e.preventDefault();notify("Friday Offer is available only on Fridays.")}}}><img src="/categories/friday-offer.jpg" alt="Friday Offer"/><span><b>Friday Offer</b><small>{isFriday?"Friday only · currently out of stock":"Opens on Friday only"}</small></span><i>{isFriday?"OPEN":"FRIDAY ONLY"}</i></a></div></section>
 
       <section className="section steps" id="steps"><div className="center-title"><div className="eyebrow">EASY AS 1, 2, 3</div><h2>Top up in <em>three steps</em></h2><p>A clear process from choosing a package to tracking your order.</p></div><div className="step-grid"><article><span>01</span><div className="step-icon"><Gamepad2/></div><h3>Choose a package</h3><p>Select your Free Fire Bangladesh package.</p></article><article><span>02</span><div className="step-icon"><Wallet/></div><h3>Enter player details</h3><p>Enter your Free Fire Player ID and select a payment method.</p></article><article><span>03</span><div className="step-icon"><CheckCircle2/></div><h3>Track your order</h3><p>Sign in to see the latest order status.</p></article></div></section>
 
@@ -267,7 +349,7 @@ function App() {
 
     {authOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setAuthOpen(false)}><div className="modal"><button className="close" onClick={()=>setAuthOpen(false)}><X/></button><div className="modal-logo"><Zap fill="currentColor"/></div><div className="eyebrow">MN TOPUP ACCOUNT</div><h2>{authMode==="login"?"Welcome back":"Create account"}</h2><p className="muted">{authMode==="login"?"Sign in to access your order history.":"Create an account to place and track orders."}</p><form onSubmit={handleAuth} className="form">{authMode==="register"&&<label>Full name<input required value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="Your name"/></label>}<label>Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/></label><label>Password<input required minLength="6" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 6 characters"/></label><button className="btn-primary wide" disabled={busy}>{busy?"Please wait...":authMode==="login"?"Sign in":"Create account"} <ArrowRight size={16}/></button></form><button className="switch" onClick={()=>setAuthMode(authMode==="login"?"register":"login")}>{authMode==="login"?"New customer? Create an account":"Already registered? Sign in"}</button>{!firebaseReady&&<p className="warning">Demo preview: add Firebase configuration to activate real login and database features.</p>}</div></div>}
 
-    {checkoutOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setCheckoutOpen(false)}><div className="modal checkout"><button className="close" onClick={()=>setCheckoutOpen(false)}><X/></button><div className="eyebrow">ORDER CHECKOUT</div><h2>Complete your <em>order</em></h2><div className="checkout-lines">{cart.map((item,index)=><div key={index}><span>{item.name}</span><b>{money(item.price)}</b><button onClick={()=>setCart(c=>c.filter((_,i)=>i!==index))}><Trash2 size={14}/></button></div>)}</div><div className="total"><span>Total</span><b>{money(total)}</b></div><form onSubmit={submitOrder} className="form"><label>Player ID<input required value={playerId} onChange={e=>setPlayerId(e.target.value)} placeholder="Enter your game Player ID"/></label><label>Server / Zone ID <small>Optional</small><input value={serverId} onChange={e=>setServerId(e.target.value)} placeholder="If required for your game"/></label><label>Payment method<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)}><option>bKash</option><option>Nagad</option><option>Rocket</option></select></label><label>Transaction reference <small>Optional</small><input value={transactionReference} onChange={e=>setTransactionReference(e.target.value)} placeholder="Reference only — do not enter PIN or OTP"/></label><p className="warning">This is an order-request demo. It does not collect or verify payments. Never share your PIN, OTP or account password.</p><button className="btn-primary wide" disabled={busy||!cart.length}>{busy?"Submitting...":`Submit order · ${money(total)}`} <ArrowRight size={16}/></button></form></div></div>}
+    {checkoutOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setCheckoutOpen(false)}><div className="modal checkout"><button className="close" onClick={()=>setCheckoutOpen(false)}><X/></button><div className="eyebrow">ORDER CHECKOUT</div><h2>Complete your <em>order</em></h2><div className="checkout-lines">{cart.map((item,index)=><div key={index}><span>{item.name}</span><b>{money(item.price)}</b><button onClick={()=>setCart(c=>c.filter((_,i)=>i!==index))}><Trash2 size={14}/></button></div>)}</div><div className="total"><span>Total</span><b>{money(total)}</b></div><form onSubmit={submitOrder} className="form"><label>{cart.some(item=>item.category==="guild-glory")?"Guild ID":"Player ID"}<input required value={playerId} onChange={e=>setPlayerId(e.target.value)} placeholder={cart.some(item=>item.category==="guild-glory")?"Enter your Guild ID":"Enter your Free Fire Player ID"}/></label><label>Server / Zone ID <small>Optional</small><input value={serverId} onChange={e=>setServerId(e.target.value)} placeholder="If required for your game"/></label><label>Payment method<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)}><option>bKash</option><option>Nagad</option><option>Rocket</option></select></label><label>Transaction reference <small>Optional</small><input value={transactionReference} onChange={e=>setTransactionReference(e.target.value)} placeholder="Reference only — do not enter PIN or OTP"/></label><p className="warning">This is an order-request demo. It does not collect or verify payments. Never share your PIN, OTP or account password.</p><button className="btn-primary wide" disabled={busy||!cart.length}>{busy?"Submitting...":`Submit order · ${money(total)}`} <ArrowRight size={16}/></button></form></div></div>}
 
     {toast&&<div className="toast"><CheckCircle2 size={17}/>{toast}<button onClick={()=>setToast("")}><X size={14}/></button></div>}
     <div className="mode-note">{firebaseReady?"Firebase configured":"Preview mode — Firebase setup required"}</div>
