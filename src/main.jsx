@@ -19,17 +19,21 @@ import {
 import "./style.css";
 
 const env = import.meta.env;
-const firebaseReady = Boolean(env.VITE_FIREBASE_API_KEY && env.VITE_FIREBASE_PROJECT_ID);
+// MN TOPUP Firebase Web App config (public client configuration).
+// Render environment variables can override these values if needed.
+const firebaseConfig = {
+  apiKey: env.VITE_FIREBASE_API_KEY || "AIzaSyAl93VIloh-LGEt7G0PrFfYRU7FnLGbweQ",
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || "mn-topup-7a89c.firebaseapp.com",
+  projectId: env.VITE_FIREBASE_PROJECT_ID || "mn-topup-7a89c",
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || "mn-topup-7a89c.firebasestorage.app",
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || "138544091631",
+  appId: env.VITE_FIREBASE_APP_ID || "1:138544091631:web:93c328a373084f9041261a",
+  measurementId: "G-JY8WSMLVRV"
+};
+const firebaseReady = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 let auth = null, db = null;
 if (firebaseReady) {
-  const app = initializeApp({
-    apiKey: env.VITE_FIREBASE_API_KEY,
-    authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
-    projectId: env.VITE_FIREBASE_PROJECT_ID,
-    storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET,
-    messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-    appId: env.VITE_FIREBASE_APP_ID
-  });
+  const app = initializeApp(firebaseConfig);
   auth = getAuth(app);
   db = getFirestore(app);
 }
@@ -96,8 +100,8 @@ const seedProducts = [
   ,{"id":"ffpremium_weekly","game":"Free Fire","name":"Premium User · Weekly","amount":"Weekly","price":153,"category":"premium-user","badge":"PREMIUM ONLY","image":"/categories/premium-user.jpg","locked":true}
   ,{"id":"ffpremium_monthly","game":"Free Fire","name":"Premium User · Monthly","amount":"Monthly","price":760,"category":"premium-user","badge":"PREMIUM ONLY","image":"/categories/premium-user.jpg","locked":true}
   ,{"id":"ffpremium_lite","game":"Free Fire","name":"Premium User · Weekly Lite","amount":"Weekly Lite","price":38,"category":"premium-user","badge":"PREMIUM ONLY","image":"/categories/premium-user.jpg","locked":true}
-  ,{"id":"fffriday_weekly","game":"Free Fire","name":"Friday Offer · Weekly","amount":"Weekly","price":152,"category":"friday-offer","badge":"OUT OF STOCK","image":"/categories/friday-offer.jpg","locked":true}
-  ,{"id":"fffriday_monthly","game":"Free Fire","name":"Friday Offer · Monthly","amount":"Monthly","price":760,"category":"friday-offer","badge":"OUT OF STOCK","image":"/categories/friday-offer.jpg","locked":true}
+  ,{"id":"fffriday_weekly","game":"Free Fire","name":"Friday Offer · Weekly","amount":"Weekly","price":152,"category":"friday-offer","badge":"FRIDAY ONLY","image":"/categories/friday-offer.jpg","locked":false}
+  ,{"id":"fffriday_monthly","game":"Free Fire","name":"Friday Offer · Monthly","amount":"Monthly","price":760,"category":"friday-offer","badge":"FRIDAY ONLY","image":"/categories/friday-offer.jpg","locked":false}
 ];
 const money = value => `৳${Number(value || 0).toLocaleString("en-BD")}`;
 
@@ -113,6 +117,8 @@ function App() {
   const [orders,setOrders] = useState([]);
   const [completedCount,setCompletedCount] = useState(0);
   const [checkoutOpen,setCheckoutOpen] = useState(false);
+  const [detailOpen,setDetailOpen] = useState(false);
+  const [selectedPackage,setSelectedPackage] = useState(null);
   const [adminOpen,setAdminOpen] = useState(false);
   const [selectedCategory,setSelectedCategory] = useState(null);
   const [supportOpen,setSupportOpen] = useState(false);
@@ -125,7 +131,8 @@ function App() {
   const [transactionReference,setTransactionReference] = useState("");
   const [busy,setBusy] = useState(false);
   const [toast,setToast] = useState("");
-  const isFriday = new Date().getDay() === 5;
+  // Friday offers follow Bangladesh time, even if a visitor's device uses another timezone.
+  const isFriday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "Asia/Dhaka" }).format(new Date()) === "Fri";
 
   const notify = message => { setToast(message); window.setTimeout(()=>setToast(""),3600); };
 
@@ -202,6 +209,8 @@ function App() {
     if (!user) { setAuthOpen(true); setAuthMode("login"); return notify("Please sign in before ordering."); }
     if (!cart.length) return;
     if (!playerId.trim()) return notify("Enter your Player ID.");
+    if (!(paymentMethod === "bKash" ? env.VITE_BKASH_NUMBER : env.VITE_NAGAD_NUMBER)) return notify("The owner has not configured this payment number yet.");
+    if (!transactionReference.trim()) return notify("Enter the transaction reference after payment.");
     if (!db) return notify("Connect Firebase to submit and save real orders.");
     setBusy(true);
     try {
@@ -347,9 +356,11 @@ function App() {
       </section>
 
       {selectedCategory&&<div className="overlay category-overlay" onMouseDown={e=>e.target===e.currentTarget&&setSelectedCategory(null)}><div className="modal category-modal"><button className="close" onClick={()=>setSelectedCategory(null)}><X/></button><div className="eyebrow">MN TOPUP / FREE FIRE</div><h2>{({"weekly-monthly":"Weekly / Monthly","weekly-lite":"Weekly Lite","level-up":"Level Up Pass","diamonds":"UID Top-Up · BD","likes":"Like Top-Up","indonesia":"Indonesia UID","guild-glory":"Guild Glory Bot","premium-user":"Premium User","friday-offer":"Friday Limited Offer"})[selectedCategory]}</h2><p className="muted">Select a package below to continue to checkout.</p>
-        {selectedCategory==="friday-offer"&&!isFriday?<div className="empty">This limited offer opens on Fridays only.</div>:<div className="modal-products">{shownProducts.filter(p=>p.category===selectedCategory).map((p,index)=><article className="product" key={p.id} style={{"--i":index}}><div className="product-art ff"><img src={p.image||"/packages/diamond-50.webp"} alt={`${p.name} artwork`}/><span className="game-label">FREE FIRE</span>{p.badge&&<span className="badge">{p.badge}</span>}</div><div className="product-body"><b>{p.name}</b><small>{p.amount}</small><div className="product-bottom"><strong>{money(p.price)}</strong><button disabled={p.locked===true} onClick={()=>{setCart([p]);setCheckoutOpen(true);setSelectedCategory(null)}}>{p.locked?<X size={14}/>:<ArrowRight size={15}/>} {p.locked?"Unavailable":"Select"}</button></div></div></article>)}</div>}
+        {selectedCategory==="friday-offer"&&!isFriday?<div className="empty">This limited offer opens on Fridays only.</div>:<div className="modal-products">{shownProducts.filter(p=>p.category===selectedCategory).map((p,index)=><article className="product" key={p.id} style={{"--i":index}}><div className="product-art ff"><img src={p.image||"/packages/diamond-50.webp"} alt={`${p.name} artwork`}/><span className="game-label">FREE FIRE</span>{p.badge&&<span className="badge">{p.badge}</span>}</div><div className="product-body"><b>{p.name}</b><small>{p.amount}</small><div className="product-bottom"><strong>{money(p.price)}</strong><button disabled={p.locked===true} onClick={()=>{setSelectedPackage(p);setCart([p]);setPlayerId("");setDetailOpen(true);setSelectedCategory(null)}}>{p.locked?<X size={14}/>:<ArrowRight size={15}/>} {p.locked?"Unavailable":"Select"}</button></div></div></article>)}</div>}
         {shownProducts.filter(p=>p.category===selectedCategory).length===0&&selectedCategory!=="friday-offer"&&<div className="empty">No packages in this category yet.</div>}
       </div></div>}
+
+      {detailOpen&&selectedPackage&&<div className="overlay product-flow-overlay" onMouseDown={e=>e.target===e.currentTarget&&setDetailOpen(false)}><div className="modal product-flow-modal"><button className="close" onClick={()=>setDetailOpen(false)}><X/></button><div className="product-flow-head"><div className="eyebrow">MN TOPUP / FREE FIRE TOP-UP</div><h2>{selectedPackage.name}</h2><p>Choose your recharge package, enter your Player ID and continue to payment.</p></div><div className="product-flow-grid"><section className="flow-panel recharge-panel"><h3><i>1</i> Select Recharge</h3><div className="recharge-options">{shownProducts.filter(p=>p.category===selectedPackage.category).map(p=><button type="button" key={p.id} className={selectedPackage.id===p.id?"recharge-option active":"recharge-option"} onClick={()=>{setSelectedPackage(p);setCart([p])}} disabled={p.locked===true}><b>{p.name}</b><span>{money(p.price)}</span>{selectedPackage.id===p.id&&<CheckCircle2 size={15}/>}</button>)}</div></section><div className="flow-side"><section className="flow-panel account-panel"><h3><i>2</i> Account Info</h3><label>{selectedPackage.category==="guild-glory"?"Guild ID":"Player ID"}<input value={playerId} onChange={e=>setPlayerId(e.target.value)} placeholder={selectedPackage.category==="guild-glory"?"Enter your Guild ID":"Enter your Free Fire Player ID"}/></label><label>Server / Zone ID <small>Optional</small><input value={serverId} onChange={e=>setServerId(e.target.value)} placeholder="Enter if required"/></label><p className="flow-hint">Please check your Player ID carefully before continuing.</p></section><section className="flow-panel payment-choice-panel"><h3><i>3</i> Select one option</h3><div className="payment-choice-grid"><div className="payment-choice selected"><span className="payment-mark instant-mark">৳</span><b>Instant Pay</b><small>bKash / Nagad</small><CheckCircle2 size={15}/></div><div className="payment-choice disabled-choice"><span className="payment-mark wallet-mark">W</span><b>Wallet Pay</b><small>Not activated yet</small><span className="soon-label">COMING SOON</span></div></div><div className="flow-total"><span>Selected package</span><b>{money(selectedPackage.price)}</b></div><button className="btn-primary wide" onClick={()=>{if(!playerId.trim()){notify("Enter your Player ID first.");return;}setCart([selectedPackage]);setDetailOpen(false);setCheckoutOpen(true)}}>Buy Now <ArrowRight size={16}/></button></section></div></div><section className="flow-rules"><h3><ShieldCheck size={16}/> Rules &amp; Conditions</h3><ul><li>শুধুমাত্র সঠিক Free Fire Player ID / Server তথ্য দিয়ে অর্ডার করুন।</li><li>ভুল Player ID দিলে টপ-আপ সম্পন্ন না হওয়ার ঝুঁকি থাকবে।</li><li>পেমেন্ট করার আগে নির্বাচিত প্যাকেজ ও মোট টাকা মিলিয়ে নিন।</li><li>অর্ডার জমা হলে My Orders থেকে স্ট্যাটাস দেখুন; সমস্যা হলে MN TOPUP Support-এ যোগাযোগ করুন।</li><li>কোনো অবস্থাতেই PIN, OTP বা অ্যাকাউন্ট পাসওয়ার্ড দেবেন না।</li></ul></section></div></div>}
 
       <section className="section steps" id="steps"><div className="center-title"><div className="eyebrow">EASY AS 1, 2, 3</div><h2>Top up in <em>three steps</em></h2><p>Choose a package, enter your player details and track your order.</p></div><div className="step-grid"><article><span>01</span><div className="step-icon"><Gamepad2/></div><h3>Choose a category</h3><p>Open a category card and select your package.</p></article><article><span>02</span><div className="step-icon"><Wallet/></div><h3>Enter order details</h3><p>Enter your Free Fire Player ID and payment reference.</p></article><article><span>03</span><div className="step-icon"><CheckCircle2/></div><h3>Track your order</h3><p>Sign in to see the latest order status.</p></article></div></section>
 
@@ -362,11 +373,11 @@ function App() {
     <section className="completed-banner completed-bottom"><div><span className="eyebrow">CUSTOMER ORDERS</span><h2>{completedCount.toLocaleString("en-BD")} <em>Orders Completed</em></h2><p>Live count of completed orders recorded in MN TOPUP.</p></div><div className="completed-icon"><CheckCircle2 size={34}/></div></section>
     <footer className="footer"><a className="brand" href="#"><img className="brand-logo" src="/mn-topup-logo.svg" alt="MN TOPUP logo"/><span>MN <b>TOPUP</b><small>LEVEL UP YOUR GAME</small></span></a><p>© {new Date().getFullYear()} MN TOPUP. All rights reserved.</p><div><a href="#games">Games</a><a href="#steps">How it works</a><a href="#support">Support</a></div></footer>
 
-    {cart.length>0&&<div className="cart-bar"><span>{cart.length} item(s) · <b>{money(total)}</b></span><button onClick={()=>setCheckoutOpen(true)}>Checkout <ArrowRight size={16}/></button></div>}
+    {cart.length>0&&<div className="cart-bar"><span>{cart.length} item(s) · <b>{money(total)}</b></span><button onClick={()=>{if(selectedPackage){setDetailOpen(true)}else if(cart[0]){setSelectedPackage(cart[0]);setDetailOpen(true)}else setCheckoutOpen(true)}}>Checkout <ArrowRight size={16}/></button></div>}
 
     {authOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setAuthOpen(false)}><div className="modal"><button className="close" onClick={()=>setAuthOpen(false)}><X/></button><div className="modal-logo"><Zap fill="currentColor"/></div><div className="eyebrow">MN TOPUP ACCOUNT</div><h2>{authMode==="login"?"Welcome back":"Create account"}</h2><p className="muted">{authMode==="login"?"Sign in to access your order history.":"Create an account to place and track orders."}</p><form onSubmit={handleAuth} className="form">{authMode==="register"&&<label>Full name<input required value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="Your name"/></label>}<label>Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/></label><label>Password<input required minLength="6" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 6 characters"/></label><button className="btn-primary wide" disabled={busy}>{busy?"Please wait...":authMode==="login"?"Sign in":"Create account"} <ArrowRight size={16}/></button></form><button className="switch" onClick={()=>setAuthMode(authMode==="login"?"register":"login")}>{authMode==="login"?"New customer? Create an account":"Already registered? Sign in"}</button>{!firebaseReady&&<p className="warning">Demo preview: add Firebase configuration to activate real login and database features.</p>}</div></div>}
 
-    {checkoutOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setCheckoutOpen(false)}><div className="modal checkout"><button className="close" onClick={()=>setCheckoutOpen(false)}><X/></button><div className="eyebrow">ORDER CHECKOUT</div><h2>Complete your <em>order</em></h2><div className="checkout-lines">{cart.map((item,index)=><div key={index}><span>{item.name}</span><b>{money(item.price)}</b><button onClick={()=>setCart(c=>c.filter((_,i)=>i!==index))}><Trash2 size={14}/></button></div>)}</div><div className="total"><span>Total</span><b>{money(total)}</b></div><form onSubmit={submitOrder} className="form"><label>{cart.some(item=>item.category==="guild-glory")?"Guild ID":"Player ID"}<input required value={playerId} onChange={e=>setPlayerId(e.target.value)} placeholder={cart.some(item=>item.category==="guild-glory")?"Enter your Guild ID":"Enter your Free Fire Player ID"}/></label><label>Server / Zone ID <small>Optional</small><input value={serverId} onChange={e=>setServerId(e.target.value)} placeholder="If required for your game"/></label><label>Payment method<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)}><option>bKash</option><option>Nagad</option></select></label><div className="payment-instructions"><b>{paymentMethod} payment details</b><span>{paymentMethod==="bKash"?(env.VITE_BKASH_NUMBER||"Owner must configure the official bKash number."):(env.VITE_NAGAD_NUMBER||"Owner must configure the official Nagad number.")}</span><small>Manual order request only. Never enter a PIN or OTP here.</small></div><label>Transaction reference <small>Optional</small><input value={transactionReference} onChange={e=>setTransactionReference(e.target.value)} placeholder="Reference only — do not enter PIN or OTP"/></label><p className="warning">This is an order-request demo. It does not collect or verify payments. Never share your PIN, OTP or account password.</p><button className="btn-primary wide" disabled={busy||!cart.length}>{busy?"Submitting...":`Submit order · ${money(total)}`} <ArrowRight size={16}/></button></form></div></div>}
+    {checkoutOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setCheckoutOpen(false)}><div className="modal checkout"><button className="close" onClick={()=>setCheckoutOpen(false)}><X/></button><div className="eyebrow">STEP 4 / INSTANT PAYMENT</div><h2>Confirm your <em>payment</em></h2><p className="muted">Check the payment number and send the exact amount using your selected method.</p><div className="checkout-lines">{cart.map((item,index)=><div key={index}><span>{item.name}</span><b>{money(item.price)}</b><button onClick={()=>setCart(c=>c.filter((_,i)=>i!==index))}><Trash2 size={14}/></button></div>)}</div><div className="total"><span>Total</span><b>{money(total)}</b></div><form onSubmit={submitOrder} className="form"><div className="checkout-account-summary"><span>Player / Guild ID</span><b>{playerId || "Not entered"}</b>{serverId&&<small>Server / Zone: {serverId}</small>}</div><label>Payment method<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)}><option>bKash</option><option>Nagad</option></select></label><div className="payment-instructions"><b><span className={paymentMethod==="bKash"?"method-logo bkash-logo":"method-logo nagad-logo"}>{paymentMethod}</span> {paymentMethod} payment details</b><span>{paymentMethod==="bKash"?(env.VITE_BKASH_NUMBER||"Owner must configure the official bKash number."):(env.VITE_NAGAD_NUMBER||"Owner must configure the official Nagad number.")}</span><small>Send only the exact total shown above. This site does not verify payment automatically.</small></div><label>Transaction reference <small>Required after manual payment</small><input required value={transactionReference} onChange={e=>setTransactionReference(e.target.value)} placeholder="Enter transaction reference only"/></label><p className="warning">Manual payment request: an admin must verify the transaction before processing. Never share your PIN, OTP or account password.</p><button className="btn-primary wide" disabled={busy||!cart.length||!(paymentMethod==="bKash"?env.VITE_BKASH_NUMBER:env.VITE_NAGAD_NUMBER)}>{busy?"Submitting...":`Submit order · ${money(total)}`} <ArrowRight size={16}/></button></form></div></div>}
 
     <div className="floating-support-wrap">{supportOpen&&<div className="support-pop"><b>MN TOPUP Support</b>{env.VITE_SUPPORT_TELEGRAM_URL?<a href={env.VITE_SUPPORT_TELEGRAM_URL} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Telegram</a>:<button type="button" disabled><MessageCircle size={16}/> Telegram · link not set</button>}{env.VITE_SUPPORT_WHATSAPP_URL?<a href={env.VITE_SUPPORT_WHATSAPP_URL} target="_blank" rel="noreferrer"><MessageCircle size={16}/> WhatsApp</a>:<button type="button" disabled><MessageCircle size={16}/> WhatsApp · link not set</button>}<small>Official support links are owner-configured.</small></div>}<button className="floating-support" onClick={()=>setSupportOpen(v=>!v)} aria-label="Open support"><MessageCircle size={24}/><i></i></button></div>
     {toast&&<div className="toast"><CheckCircle2 size={17}/>{toast}<button onClick={()=>setToast("")}><X size={14}/></button></div>}
