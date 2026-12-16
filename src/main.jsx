@@ -19,6 +19,7 @@ import {
 import "./style.css";
 
 const env = import.meta.env;
+const ADMIN_UID = env.VITE_ADMIN_UID || "tdrsMNSN34NtVDeK1TmFgEo4ynM2";
 // MN TOPUP Firebase Web App config (public client configuration).
 // Render environment variables can override these values if needed.
 const firebaseConfig = {
@@ -155,7 +156,7 @@ function App() {
     return onAuthStateChanged(auth, async current => {
       setUser(current);
       if (!current) { setIsAdmin(false); setOrders([]); return; }
-      const adminUser = Boolean(env.VITE_ADMIN_UID && current.uid === env.VITE_ADMIN_UID);
+      const adminUser = current.uid === ADMIN_UID;
       setIsAdmin(adminUser);
     });
   },[]);
