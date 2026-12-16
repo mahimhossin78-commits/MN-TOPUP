@@ -79,3 +79,10 @@ After signing in with the owner account, open Store Control → Payment Method M
 - A dedicated order-submitted confirmation appears after a successful Firebase order write.
 
 Note: the application source was syntax-transpiled successfully. A full Vite production build was not completed in this environment because dependency installation timed out. Test the Render deployment and a real test order before accepting customer payments.
+
+## Admin-managed payment and support settings
+- bKash and Nagad settings are stored in Firestore `paymentSettings/methods` and listened to live by the storefront.
+- WhatsApp number/link and Telegram link are stored in `storeSettings/support` and listened to live by the storefront.
+- Admin can save, enable/disable, or clear the methods/contacts from the Store Control panel.
+- Publish the included `firestore.rules` after replacing `OWNER_FIREBASE_UID` with the owner's Firebase Authentication UID. The same UID must be set as Render `VITE_ADMIN_UID`.
+- Payment and support settings require Firestore access; a failed save displays the Firestore error in the UI.

@@ -21,3 +21,12 @@ GitHub-এ আপলোড:
 - Full production build এখানে সম্পন্ন হয়নি; npm dependency installation timeout হয়েছে।
 - লাইভে দেওয়ার আগে Render deploy, login, test order এবং Admin payment ON/OFF পরীক্ষা করুন।
 - Firebase password, OTP, PIN বা Service Account private key GitHub-এ দেবেন না।
+
+নতুন আপডেটের অতিরিক্ত ধাপ:
+1. Firebase Console → Firestore Database → Rules খুলুন।
+2. এই ZIP-এর firestore.rules ফাইলের সম্পূর্ণ কোড বসান।
+3. OWNER_FIREBASE_UID-এর জায়গায় Admin Firebase Auth UID বসিয়ে Publish করুন।
+4. Render Environment-এ VITE_ADMIN_UID-তে একই UID আছে কি না নিশ্চিত করুন।
+5. Admin Panel → Payment Method Management থেকে bKash/Nagad নম্বর লিখে Save number চাপুন, তারপর Turn ON চাপুন।
+6. Admin Panel → Support Settings থেকে WhatsApp নম্বর/লিংক ও Telegram লিংক দিয়ে Save support settings চাপুন।
+7. নতুন Firestore Rules Publish না করলে Payment ও Support সেটিংস সংরক্ষণ হবে না।
