@@ -4,7 +4,7 @@ GitHub-এ আপলোড:
 1. ZIP Extract করুন।
 2. ভেতরের MN-TOPUP ফোল্ডারের সব ফাইল/ফোল্ডার আপনার GitHub repository-র root-এ আপলোড করুন।
 3. পুরোনো ফাইল replace করুন। public, src ফোল্ডারও সম্পূর্ণ replace করুন।
-4. firestore.rules ফাইলে OWNER_FIREBASE_UID-এর জায়গায় আপনার Firebase Admin UID বসান।
+4. firestore.rules ফাইলে এই ZIP-এর Rules-এ Admin UID আগে থেকেই বসানো আছে; সেটি পরিবর্তন করার দরকার নেই।
 5. Firebase Console > Firestore Database > Rules-এ একই rules Publish করুন।
 6. Render Environment-এ VITE_ADMIN_UID একই UID দিয়ে Save করুন।
 7. Render-এ Manual Deploy / Deploy latest commit দিন।
@@ -25,7 +25,7 @@ GitHub-এ আপলোড:
 নতুন আপডেটের অতিরিক্ত ধাপ:
 1. Firebase Console → Firestore Database → Rules খুলুন।
 2. এই ZIP-এর firestore.rules ফাইলের সম্পূর্ণ কোড বসান।
-3. OWNER_FIREBASE_UID-এর জায়গায় Admin Firebase Auth UID বসিয়ে Publish করুন।
+3. এই ZIP-এর Rules-এ Admin UID আগে থেকেই বসানো আছে; সম্পূর্ণ কোড Publish করুন।
 4. Render Environment-এ VITE_ADMIN_UID-তে একই UID আছে কি না নিশ্চিত করুন।
 5. Admin Panel → Payment Method Management থেকে bKash/Nagad নম্বর লিখে Save number চাপুন, তারপর Turn ON চাপুন।
 6. Admin Panel → Support Settings থেকে WhatsApp নম্বর/লিংক ও Telegram লিংক দিয়ে Save support settings চাপুন।
@@ -35,8 +35,8 @@ GitHub-এ আপলোড:
 অর্ডার ও Transaction ID ফিক্স (এই ZIP-এর নতুন পরিবর্তন):
 1. GitHub-এ এই ZIP-এর সব ফাইল আগের মতো সম্পূর্ণ Replace করুন।
 2. Firebase Console → Firestore Database → Rules-এ এই ZIP-এর firestore.rules-এর সম্পূর্ণ কোড দিন।
-3. OWNER_FIREBASE_UID-এর জায়গায় Admin Firebase Authentication UID বসিয়ে Publish করুন।
-4. Render → Environment-এ VITE_ADMIN_UID-তে একই Admin UID আছে নিশ্চিত করুন।
+3. এই ZIP-এর Rules-এ Admin UID আগে থেকেই বসানো আছে; সম্পূর্ণ কোড Publish করুন।
+4. Render → Environment-এ Render-এর VITE_ADMIN_UID-তে একই UID রাখুন (কোডে fallback-ও দেওয়া আছে)।
 5. Render → Manual Deploy → Deploy latest commit দিন।
 6. Deploy সফল হলে একটি ছোট test order দিন। একই Transaction ID দিয়ে দ্বিতীয়বার চেষ্টা করলে সেটি reject হওয়ার কথা।
 
@@ -45,6 +45,6 @@ GitHub-এ আপলোড:
 - একই Transaction ID (space ও বড়/ছোট হাতের অক্ষর উপেক্ষা করে) দ্বিতীয়বার গ্রহণ হবে না।
 - Customer My Orders এবং Admin Customer Orders এখন real-time listener দিয়ে আপডেট হবে।
 - Firebase permission/network error হলে Loading-এ চুপচাপ আটকে না থেকে error message দেখাবে।
-- Admin Panel-এ অর্ডার না এলে প্রথমে VITE_ADMIN_UID এবং Firestore Rules-এর OWNER_FIREBASE_UID একই কি না যাচাই করুন।
+- Admin Panel-এ অর্ডার না এলে Firebase Auth UID, Render VITE_ADMIN_UID এবং Firestore Rules-এর UID একই কি না যাচাই করুন।
 
 গুরুত্বপূর্ণ: bKash/Nagad পেমেন্ট এখনও ম্যানুয়ালি যাচাই করতে হবে। Transaction ID একবার ব্যবহার হয়েছে কিনা এই সাইট আটকায়; কিন্তু পেমেন্ট সত্যি হয়েছে কিনা bKash/Nagad-এর সঙ্গে স্বয়ংক্রিয়ভাবে যাচাই করে না।

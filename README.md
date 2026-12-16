@@ -27,7 +27,7 @@ Responsive Free Fire top-up storefront built with React, Vite and Firebase. The 
 2. Enable **Authentication → Email/Password**.
 3. Create **Cloud Firestore**.
 4. Create the owner account in Firebase Authentication → Users and copy its UID.
-5. Open `firestore.rules`, replace `OWNER_FIREBASE_UID` with that UID, then publish the rules in Firebase Console.
+5. Open `firestore.rules`, the included Rules already contain the owner UID configured for this build; publish them in Firebase Console without replacing it.
 6. Add the same UID as Render environment variable `VITE_ADMIN_UID` and redeploy. Do not put the owner's password in GitHub.
 
 ## 3. Configure Render Static Site
@@ -84,9 +84,9 @@ Note: the application source was syntax-transpiled successfully. A full Vite pro
 - bKash and Nagad settings are stored in Firestore `paymentSettings/methods` and listened to live by the storefront.
 - WhatsApp number/link and Telegram link are stored in `storeSettings/support` and listened to live by the storefront.
 - Admin can save, enable/disable, or clear the methods/contacts from the Store Control panel.
-- Publish the included `firestore.rules` after replacing `OWNER_FIREBASE_UID` with the owner's Firebase Authentication UID. The same UID must be set as Render `VITE_ADMIN_UID`.
+- Publish the included `firestore.rules` (the owner UID is already inserted) with the owner's Firebase Authentication UID. The same UID must be set as Render `VITE_ADMIN_UID`.
 - Payment and support settings require Firestore access; a failed save displays the Firestore error in the UI.
 
 
 ## Order submission and duplicate transaction protection
-The checkout writes the order and a SHA-256 transaction-reference claim in one Firestore transaction. Firestore rules require both writes to exist together, preventing reuse of the same normalized reference. Customer order history and the admin queue use real-time Firestore listeners. Publish the included `firestore.rules` after replacing `OWNER_FIREBASE_UID`, and set the same UID in Render as `VITE_ADMIN_UID`. Manual bKash/Nagad verification is still required; the app does not verify payment with the provider.
+The checkout writes the order and a SHA-256 transaction-reference claim in one Firestore transaction. Firestore rules require both writes to exist together, preventing reuse of the same normalized reference. Customer order history and the admin queue use real-time Firestore listeners. Publish the included `firestore.rules` (the owner UID is already inserted), and set the same UID in Render as `VITE_ADMIN_UID`. Manual bKash/Nagad verification is still required; the app does not verify payment with the provider.
