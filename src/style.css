@@ -123,3 +123,6 @@
 .success-check{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;margin:0 auto 18px;background:rgba(38,190,125,.12);color:#20ae75}
 @media(max-width:760px){.promo-slider{margin:14px 14px 24px;height:230px;min-height:230px;border-radius:18px}.promo-shade{padding:20px}.promo-shade h2{font-size:29px}.event-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.completed-after-cards{margin:22px 14px 28px}}
 @media(max-width:420px){.event-grid{grid-template-columns:1fr}.promo-slider{height:205px;min-height:205px}.promo-shade p{font-size:13px}}
+
+/* Admin support controls and staged checkout */
+.support-admin{display:grid;gap:12px}.support-admin label{display:grid;gap:6px;color:#dbe5f4;font-size:11px;font-weight:700}.support-admin label input:not([type=checkbox]){width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:8px;background:#0a1220;color:#fff;font-size:11px}.support-admin .support-enable{display:flex;align-items:center;gap:9px}.support-admin .support-enable input{width:17px;height:17px}.selected-recharge{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px;border:1px solid var(--line);border-radius:10px;background:#0a1220}.selected-recharge b{font-size:12px}.selected-recharge strong{color:var(--lime);font-size:14px}
