@@ -100,3 +100,26 @@
 .flow-rules{margin-top:16px;border:1px solid #ffffff1b;border-radius:13px;background:#0c1524;overflow:hidden}.flow-rules h3{color:#c4b5fd}.flow-rules ul{margin:0;padding:12px 18px 14px 32px;color:#aebbd0;font-size:9px;line-height:1.9}.checkout-account-summary{display:grid;gap:5px;padding:11px 12px;border:1px solid #caff4635;border-radius:9px;background:#caff460b;font-size:10px}.checkout-account-summary span,.checkout-account-summary small{color:#9eacc0}.checkout-account-summary b{font-size:12px}.method-logo{display:inline-grid;place-items:center;min-width:42px;padding:4px 7px;border-radius:5px;color:#fff;font-size:9px;font-weight:900}.bkash-logo{background:#e2136e}.nagad-logo{background:#f36b21}.payment-instructions b{display:flex;align-items:center;gap:8px}
 @media(max-width:760px){.product-flow-overlay{padding:10px 9px;align-items:flex-start}.product-flow-modal{padding:23px 14px 16px;border-radius:17px}.product-flow-grid{grid-template-columns:1fr;gap:11px}.recharge-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.recharge-option{min-height:59px}.product-flow-head{margin-bottom:14px}.product-flow-head h2{font-size:24px}.flow-panel h3{padding:11px 12px}.flow-rules ul{font-size:9px;padding-left:27px}.payment-choice{min-height:100px}.checkout{max-height:calc(100dvh - 24px);overflow:auto;width:min(500px,100%)}.overlay{padding:12px}}
 @media(prefers-reduced-motion:reduce){.product-flow-modal,.recharge-option{animation:none;transition:none}}
+
+/* Admin payment method controls */
+.payment-admin{margin:26px 0;padding:18px;border:1px solid var(--line);border-radius:14px;background:#0d1727}.payment-admin-row{display:grid;grid-template-columns:150px minmax(180px,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.payment-admin-title{display:flex;align-items:center;gap:9px}.payment-admin-title>b{font-size:12px}.payment-state{font-size:9px;font-weight:900;color:#fca5a5;background:#f8717118;padding:5px 8px;border-radius:20px}.payment-state.on{color:#b7f78a;background:#caff4618}.payment-admin-row input{min-width:0;padding:11px;border:1px solid var(--line);border-radius:8px;background:#0a1220;color:#fff;font-size:11px}.payment-admin-actions{display:flex;gap:7px;flex-wrap:wrap}.payment-admin-actions button{font-size:9px;padding:9px 11px;cursor:pointer}@media(max-width:800px){.payment-admin-row{grid-template-columns:1fr}.payment-admin-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.payment-admin-actions button{justify-content:center;white-space:normal}}
+
+/* Final layout corrections: promo slider, offer ordering and checkout flow */
+.promo-slider{position:relative;max-width:1240px;margin:22px auto 30px;min-height:210px;height:clamp(210px,30vw,360px);overflow:hidden;border-radius:24px;background:#17122b;box-shadow:0 18px 48px rgba(16,10,40,.18)}
+.promo-slider>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.promo-shade{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(20px,5vw,54px);color:#fff;background:linear-gradient(90deg,rgba(12,8,30,.9),rgba(12,8,30,.48) 55%,rgba(12,8,30,.08))}
+.promo-shade h2{font-size:clamp(26px,5vw,48px);line-height:1.05;margin:9px 0;color:#fff;font-weight:900;letter-spacing:.02em}
+.promo-shade p{margin:0 0 16px;color:#f0eaff}
+.promo-dots{position:absolute;right:22px;bottom:18px;display:flex;gap:8px;z-index:2}
+.promo-dots button{width:9px;height:9px;padding:0;border:0;border-radius:20px;background:rgba(255,255,255,.55);cursor:pointer;transition:width .2s}
+.promo-dots button.active{width:26px;background:#fff}
+.event-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.completed-after-cards{max-width:1240px;margin:28px auto 34px}
+.payment-choice-grid .payment-choice{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:7px;min-height:110px;width:100%;cursor:pointer}
+.payment-choice-grid .payment-choice.selected{border-color:var(--accent,#8054ff);box-shadow:0 0 0 2px rgba(128,84,255,.12)}
+.payment-choice-grid .payment-choice>svg{position:absolute;right:12px;top:12px}
+.order-success-modal{text-align:center;max-width:440px}
+.order-success-modal p{color:var(--muted);line-height:1.65;margin:12px 0 22px}
+.success-check{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;margin:0 auto 18px;background:rgba(38,190,125,.12);color:#20ae75}
+@media(max-width:760px){.promo-slider{margin:14px 14px 24px;height:230px;min-height:230px;border-radius:18px}.promo-shade{padding:20px}.promo-shade h2{font-size:29px}.event-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.completed-after-cards{margin:22px 14px 28px}}
+@media(max-width:420px){.event-grid{grid-template-columns:1fr}.promo-slider{height:205px;min-height:205px}.promo-shade p{font-size:13px}}
