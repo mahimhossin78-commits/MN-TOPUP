@@ -11,3 +11,33 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 .admin-add{display:grid;grid-template-columns:1.2fr 1fr 1fr .7fr 1fr auto;gap:8px;margin:20px 0}.admin-add input,.admin-add select,.order-row select{min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:#0c1422;color:#fff;font-size:10px}.admin-products{border:1px solid var(--line);border-radius:12px;overflow:hidden}.admin-products>div{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-bottom:1px solid var(--line)}.admin-products>div:last-child{border:0}.admin-products span{display:grid;gap:4px}.admin-products b{font-size:11px}.admin-products small{font-size:9px;color:var(--muted)}.admin-products button{border:0;background:#f8717118;color:#fca5a5;padding:8px;border-radius:7px}.admin-subtitle{font:700 17px 'Space Grotesk';margin:28px 0 12px}.order-row select{padding:7px}@media(max-width:800px){.admin-add{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-add button{grid-column:1/-1}}
+
+/* Free Fire-only catalogue and real completed-order counter */
+.completed-banner{max-width:1128px;margin:34px auto 0;padding:22px 28px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(110deg,#19263b,#111a29);display:flex;align-items:center;justify-content:space-between;gap:20px}.completed-banner h2{font:700 clamp(25px,3vw,34px)/1.1 'Space Grotesk';letter-spacing:-.06em;margin:8px 0}.completed-banner h2 em{font-style:normal;color:var(--lime)}.completed-banner p{margin:0;color:#91a0b6;font-size:11px}.completed-icon{width:62px;height:62px;display:grid;place-items:center;border-radius:16px;background:#caff4618;color:var(--lime)}.filters button.selected{background:var(--lime);border-color:var(--lime);color:#101722}
+@media(max-width:680px){.completed-banner{margin:20px 15px 0;padding:18px;}.completed-icon{width:48px;height:48px;flex:none}.completed-banner p{font-size:9px}}
+
+/* Premium Free Fire package artwork + MN TOPUP identity */
+.brand-logo{width:43px;height:43px;object-fit:contain;filter:drop-shadow(0 0 12px #caff4640)}
+.product{border-radius:18px;box-shadow:0 10px 30px #0003;transform:translateZ(0)}
+.product-art{height:164px;overflow:hidden;background:#101728}
+.product-art:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(0deg,#080e19bd,transparent);pointer-events:none}
+.product-art img{width:100%;height:100%;object-fit:cover;transition:transform .55s cubic-bezier(.2,.8,.2,1),filter .4s;filter:saturate(1.08)}
+.product:hover .product-art img{transform:scale(1.08);filter:saturate(1.22) brightness(1.08)}
+.product-art .game-label{z-index:1;left:13px;bottom:12px;text-shadow:0 2px 8px #000;font-size:8px;letter-spacing:.16em}
+.product-art .badge{z-index:2;box-shadow:0 4px 14px #0006}
+.product-body{padding:16px}
+.product-body>b{font-size:13px;letter-spacing:-.02em}
+.product-body>small{font-size:10px}
+.product-bottom strong{font-size:17px;color:#f5f8ff}
+.product-bottom button{transition:transform .2s,box-shadow .2s}
+.product-bottom button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 18px #caff4640}
+.product-bottom button:disabled{opacity:.55;cursor:not-allowed;background:#667085;color:#fff}
+.completed-banner{position:relative;overflow:hidden;box-shadow:0 16px 45px #0003}
+.completed-banner:before{content:"";position:absolute;width:240px;height:240px;border-radius:50%;right:45px;top:-145px;background:#caff4612;filter:blur(8px)}
+.completed-icon{box-shadow:0 0 28px #caff4620;animation:completedPulse 3s ease-in-out infinite}
+@keyframes completedPulse{0%,100%{transform:scale(1);box-shadow:0 0 20px #caff4615}50%{transform:scale(1.06);box-shadow:0 0 32px #caff4640}}
+.admin-section{border:1px solid #caff4640;border-radius:22px;background:linear-gradient(145deg,#142239,#0d1523);margin-bottom:60px;padding:35px;box-shadow:0 20px 55px #0005}
+.admin-section .section-title{align-items:center}
+@media(max-width:680px){.brand-logo{width:37px;height:37px}.product-art{height:124px}.product-body{padding:12px}.product-bottom strong{font-size:14px}.admin-section{margin:0 12px 45px;padding:20px 15px}}
+.package-group{margin-top:25px}.package-group-title{display:flex;align-items:end;justify-content:space-between;margin:25px 0 15px;padding-bottom:12px;border-bottom:1px solid var(--line)}.package-group-title>span{color:var(--lime);font-size:9px;font-weight:900;letter-spacing:.15em}.package-group-title h3{margin:0;font:700 19px 'Space Grotesk';letter-spacing:-.04em}.package-group-title h3 em{font-style:normal;color:var(--lime)}
+@media(max-width:680px){.package-group-title{align-items:start;flex-direction:column;gap:7px}.package-group-title h3{font-size:17px}}
