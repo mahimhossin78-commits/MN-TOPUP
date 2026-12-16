@@ -1,19 +1,23 @@
-MN TOPUP — GitHub-এ আপলোড করার সহজ নিয়ম (Android)
+MN TOPUP — Final layout + payment controls update
 
-১) ZIP ডাউনলোড করে Extract করুন।
-২) Extract করা MN-TOPUP ফোল্ডার খুলুন।
-৩) GitHub-এ আপনার repository খুলুন।
-৪) Add file → Upload files চাপুন।
-৫) MN-TOPUP ফোল্ডারের ভেতরের সব ফাইল/ফোল্ডার আপলোড করুন। ZIP ফাইলটি সরাসরি আপলোড করবেন না।
-৬) Commit changes চাপুন।
-৭) Render-এ Static Site তৈরি করুন:
-   Build command: npm install && npm run build
-   Publish directory: dist
-৮) Firebase Web App কনফিগারেশন এই ZIP-এর src/main.jsx ফাইলে আগে থেকেই বসানো আছে। Firebase Authentication ও Firestore চালু করুন এবং README.md অনুযায়ী Owner UID ও পেমেন্ট/সাপোর্ট তথ্য Render Environment-এ বসান।
-৯) Deploy log-এ Successful দেখালে সাইট পরীক্ষা করুন।
+GitHub-এ আপলোড:
+1. ZIP Extract করুন।
+2. ভেতরের MN-TOPUP ফোল্ডারের সব ফাইল/ফোল্ডার আপনার GitHub repository-র root-এ আপলোড করুন।
+3. পুরোনো ফাইল replace করুন। public, src ফোল্ডারও সম্পূর্ণ replace করুন।
+4. firestore.rules ফাইলে OWNER_FIREBASE_UID-এর জায়গায় আপনার Firebase Admin UID বসান।
+5. Firebase Console > Firestore Database > Rules-এ একই rules Publish করুন।
+6. Render Environment-এ VITE_ADMIN_UID একই UID দিয়ে Save করুন।
+7. Render-এ Manual Deploy / Deploy latest commit দিন।
+
+নতুন সংশোধন:
+- উপরে ৫ সেকেন্ড পরপর promo banner পরিবর্তন হবে।
+- Friday Offer Special Offers-এর প্রথম কার্ড এবং শুধু শুক্রবার চালু।
+- Special Offers ও Top-up Categories আলাদা রাখা হয়েছে।
+- কার্ডগুলোর পর Completed Orders কাউন্টার থাকবে।
+- Checkout-এর ৩ নম্বর ধাপে Admin থেকে ON করা bKash/Nagad বেছে নেওয়া যাবে।
+- অর্ডার Firebase-এ জমা হলে Order Submitted confirmation দেখাবে।
 
 সতর্কতা:
-- bKash/Nagad PIN বা OTP কখনো ওয়েবসাইটে দেবেন না।
-- নিজের আসল পেমেন্ট নম্বর ও সাপোর্ট লিংক নিজে কনফিগার করবেন।
-- এই ZIP-এ স্বয়ংক্রিয় টাকা যাচাই বা Wallet balance deduction নেই।
-- Firebase Authentication ও Firestore চালু করে Rules Publish না করলে Login/Order কাজ করবে না। Admin-এর জন্য Render-এ VITE_ADMIN_UID বসাতে হবে।
+- Full production build এখানে সম্পন্ন হয়নি; npm dependency installation timeout হয়েছে।
+- লাইভে দেওয়ার আগে Render deploy, login, test order এবং Admin payment ON/OFF পরীক্ষা করুন।
+- Firebase password, OTP, PIN বা Service Account private key GitHub-এ দেবেন না।

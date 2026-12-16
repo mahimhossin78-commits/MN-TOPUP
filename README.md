@@ -7,7 +7,8 @@ Responsive Free Fire top-up storefront built with React, Vite and Firebase. The 
 - Friday offer at the top (opens according to Bangladesh time, Friday only)
 - Event cards and category cards; each category opens its own package list
 - Package selection → Account Info → payment option → Buy Now → payment instructions
-- bKash/Nagad manual payment reference entry (no PIN/OTP collection)
+- Admin-managed bKash/Nagad numbers with independent ON/OFF switches, add/edit/remove controls, and Firestore persistence
+- Checkout only displays payment methods that the admin has enabled and configured
 - Firebase email/password accounts and private customer order history
 - Owner-only admin access using Firebase Auth UID allowlist and Firestore Rules
 - Order status management and completed-order counter
@@ -36,8 +37,6 @@ Responsive Free Fire top-up storefront built with React, Vite and Firebase. The 
 4. Add these Environment variables in Render, using the actual values from your Firebase Web App:
    - `VITE_ADMIN_UID` (owner UID only; required for the admin panel)
    - Optional: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` (these can override the Firebase config already embedded in `src/main.jsx`)
-   - `VITE_BKASH_NUMBER` (official business payment number)
-   - `VITE_NAGAD_NUMBER` (official business payment number)
    - `VITE_SUPPORT_TELEGRAM_URL` (official MN TOPUP support URL)
    - `VITE_SUPPORT_WHATSAPP_URL` (official MN TOPUP WhatsApp URL)
 5. Save changes and deploy. Enable auto-deploy if desired.
@@ -48,7 +47,7 @@ Do not put passwords, OTPs, payment PINs, service-account private keys or privat
 The default Free Fire catalogue is based on the reference screenshots supplied for this project. Check every amount, server, eligibility rule and price in the Admin panel/source before accepting orders. Some special categories are intentionally locked or inactive until their products and prices are confirmed. Do not sell unavailable or unverified items.
 
 ## Payment limitations — read before launch
-The current checkout is a **manual payment request**. It displays the business bKash/Nagad number, accepts a transaction reference and saves an order as Pending. It does not connect to bKash/Nagad APIs, verify a transfer, automatically debit a wallet or store customer money. Wallet Pay is not activated. An admin must independently verify payment before processing an order. Never ask customers for PIN, OTP, password or card security details. Real automatic payment requires an approved payment provider and trusted server-side verification.
+The current checkout is a **manual payment request**. The owner adds bKash/Nagad numbers in Admin Panel → Payment Method Management, saves them, and turns each method ON or OFF independently. Enabled methods appear at checkout; disabled methods are hidden. Settings are stored in Firestore `paymentSettings/methods`. Checkout accepts a transaction reference and saves an order as Pending. It does not connect to bKash/Nagad APIs, verify a transfer, automatically debit a wallet or store customer money. Wallet Pay is not activated. An admin must independently verify payment before processing an order. Never ask customers for PIN, OTP, password or card security details. Real automatic payment requires an approved payment provider and trusted server-side verification.
 
 ## Local development
 Requires Node.js 20+:
@@ -67,3 +66,16 @@ Firebase Web App configuration is embedded for project `mn-topup-7a89c`; account
 - ZIP archive integrity checked.
 - JSX/TSX syntax transpilation check completed separately.
 - A full Vite production build has not been confirmed in this environment because npm dependencies were not installed. After uploading to Render, check the deployment build log; do not accept the site as live until Render reports a successful deploy.
+
+## Admin payment method controls
+After signing in with the owner account, open Store Control → Payment Method Management. Enter a bKash or Nagad number and choose Save number. Use Turn ON/OFF to control customer visibility. Remove clears the saved number and turns that method OFF. Publish the updated `firestore.rules` in Firebase Console; the rules include public read and owner-only write for `paymentSettings`.
+
+## December 2026 layout and checkout corrections
+- Rotating promotional banner at the top cycles through the available special-offer artwork every 5 seconds; users can also select a banner dot.
+- Friday Offer is the first card in Special Offers and is only open on Fridays using Bangladesh time.
+- Special Offers and Top-up Categories are kept in separate sections, with the original category cards in their own Top-up section.
+- Completed Orders counter is placed immediately after the category-card sequence, before the remaining page sections.
+- Checkout step 3 displays only the bKash/Nagad methods enabled in Admin Payment Method Management. The selected method carries into the payment confirmation step.
+- A dedicated order-submitted confirmation appears after a successful Firebase order write.
+
+Note: the application source was syntax-transpiled successfully. A full Vite production build was not completed in this environment because dependency installation timed out. Test the Render deployment and a real test order before accepting customer payments.

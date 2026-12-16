@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     // Replace OWNER_FIREBASE_UID with the owner's Firebase Authentication UID before publishing.
-    function isAdmin() { return signedIn() && request.auth.uid == 'tdrsMNSN34NtVDeK1TmFgEo4ynM2'; }
+    function isAdmin() { return signedIn() && request.auth.uid == 'OWNER_FIREBASE_UID'; }
 
     match /products/{id} {
       allow read: if resource.data.active == true || isAdmin();
@@ -19,6 +19,10 @@ service cloud.firestore {
         ]);
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
       allow update, delete: if isAdmin();
+    }
+    match /paymentSettings/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
     }
     match /publicStats/{id} {
       allow read: if id == 'orders';
