@@ -5,7 +5,7 @@ Premium responsive game top-up storefront starter using React + Vite, Firebase A
 ## Included
 - Responsive MN TOPUP storefront focused only on Free Fire (Bangladesh server)
 - Premium image-card package layout grouped into Memberships / Pass and Diamond Top-Up
-- Custom MN TOPUP logo and eight original package artworks
+- Custom MN TOPUP logo and original package artwork set reused across every package card
 - Firebase email/password registration and login (requires your Firebase config)
 - Customer order submission and private order history using Firestore
 - Admin-only product/order management UI protected by Firebase custom claim `admin: true`
@@ -28,7 +28,7 @@ Without Firebase config, the app is preview-only: login and order persistence ar
 3. Enable Authentication > Sign-in method > Email/Password.
 4. Create a Cloud Firestore database.
 5. Publish the included `firestore.rules`.
-6. The built-in reference prices are: Weekly ৳158, Monthly ৳790, 25 Diamond ৳20, 50 Diamond ৳35, 115 Diamond ৳79, 240 Diamond ৳158, 1240 Diamond ৳800, and 2530 Diamond ৳1,610. A Level Up Pass image card is included, but its price is intentionally shown as “Price soon” because the reference page did not expose a verifiable price for it. Set its confirmed price before selling it. The reference page may change its prices; verify before accepting customer orders.
+6. The package list is based on the 16 December 2026 user-provided Dora Topup screenshots: Weekly ৳158, 2X Weekly ৳316, 3X Weekly ৳474, 5X Weekly ৳790, Monthly ৳790, 2X Monthly ৳1,580, 1 Weekly + 1 Monthly ৳948, 4 Weekly + 1 Monthly ৳1,422; Weekly Lite 1X ৳40, 2X ৳80, 3X ৳120, 5X ৳200; Level Up Level 6 ৳40, Level 10/15/20/25 ৳70 each, Level 30 ৳100, Full Level Up (1270 Diamond) ৳400; diamonds 25 ৳22, 50 ৳36, 115 ৳79, 240 ৳158, 355 ৳237, 480 ৳316, 505 ৳338, 610 ৳400, 850 ৳558, 1090 ৳716, 1240 ৳795, 2530 ৳1,590, 5060 ৳3,200, 10120 ৳6,400. Prices are transcribed from the supplied screenshots and must be reconfirmed before accepting payments because reference prices can change.
 7. New custom packages added from the admin panel are saved with `custom: true` and `game: "Free Fire"`. The built-in reference packages remain fixed in the source code; older Firestore product documents are not allowed to overwrite them. Other games are filtered out of the customer catalogue.
 8. Admin access must be provisioned securely using Firebase Admin SDK from a trusted server or Cloud Function by setting the custom claim `{ "admin": true }` on the owner account UID. Never set admin privileges from browser code or expose a service-account key in GitHub. Until that claim is set, the Admin panel is intentionally hidden and cannot open. After claim assignment, sign out and sign in again; the owner account menu will show **Admin panel**. Customers cannot see the panel or read other customers’ orders.
 9. After admin login, press **Sync completed order count** once. It counts actual orders with status `Completed` and saves only the public aggregate in `publicStats/orders`. Later status changes update that count automatically. The public counter never exposes order IDs, Player IDs, emails, or payment references.
@@ -59,3 +59,22 @@ The checkout stores a manual transaction reference only. It does NOT collect or 
 - Configure Firebase and admin custom claims.
 - Add server-side validation and payment verification before accepting real payments.
 - Test all flows on mobile and desktop.
+
+## Reference-inspired update (16 Dec 2026)
+- Added category tiles based on the user's 17 Dora Topup screenshots: Weekly/Monthly, Weekly Lite, Level Up Pass, UID Top-Up BD, Like Top-Up, and Indonesia UID.
+- Added Special Offer artwork cards: Guild Glory Bot, Premium User, and Friday Offer. Friday Offer is locked outside Friday.
+- Like Top-Up and Indonesia UID are displayed as inactive reference categories because the supplied screenshots did not provide a confirmed package list/pricing for the requested Bangladesh-only Free Fire catalogue. Do not enable sales until the owner confirms the exact products and server eligibility.
+- Updated the MN TOPUP logo glow animation and category/offer card motion.
+- Fixed the `publicStats` Firestore rule to call `isAdmin()` correctly and constrained public product reads to active products.
+
+## Admin access
+The Admin Panel is intentionally hidden unless the signed-in Firebase user has the server-issued custom claim `admin: true`. Do not set this claim from browser/client code. It must be assigned by a trusted Firebase Admin SDK environment (for example, a secured server-side admin script or Cloud Function) after verifying the owner's account UID. Never publish a service-account JSON file or Admin SDK private key in this repository. After the claim is assigned, sign out and sign back in; the app refreshes the ID token on login and then displays Admin Panel in the account menu.
+
+## Verification status
+Source files and ZIP contents were checked. A full Vite production build still needs to be run in an environment where npm dependencies can be installed; this update must not be described as production-build verified until `npm run build` completes successfully.
+- Added screenshot-derived Free Fire Like packages (10), Indonesia UID packages (10), Guild Glory Bot packages (4), Premium User packages (4), and Friday Offer Weekly/Monthly entries (2).
+- Premium User entries and Friday Offer entries are intentionally non-purchasable: the screenshots show Premium Unlock Required / Out of stock. Friday Offer card is also hidden from navigation on non-Friday days.
+- The reference screenshots show Indonesia UID as a Free Fire server category; those products are separately labelled and should only be sold to eligible Indonesia-server accounts.
+- Added screenshot-derived Free Fire Like packages (10), Indonesia UID packages (10), Guild Glory Bot packages (4), Premium User packages (4), and Friday Offer Weekly/Monthly entries (2).
+- Premium User entries and Friday Offer entries are intentionally non-purchasable: the screenshots show Premium Unlock Required / Out of stock. Friday Offer card is also hidden from navigation on non-Friday days.
+- Indonesia UID is labelled as a separate Free Fire server category; customers must use an eligible Indonesia-server account.

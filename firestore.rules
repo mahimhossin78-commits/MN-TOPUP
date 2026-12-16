@@ -21,7 +21,7 @@ service cloud.firestore {
     }
     match /publicStats/{id} {
       allow read: if id == 'orders';
-      allow create, update, delete: if isAdmin;
+      allow create, update, delete: if isAdmin();
     }
     match /users/{uid} {
       allow create: if signedIn() && request.auth.uid == uid;
