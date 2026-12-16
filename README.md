@@ -8,7 +8,7 @@ Premium responsive game top-up storefront starter using React + Vite, Firebase A
 - Custom MN TOPUP logo and original package artwork set reused across every package card
 - Firebase email/password registration and login (requires your Firebase config)
 - Customer order submission and private order history using Firestore
-- Admin-only product/order management UI protected by Firebase custom claim `admin: true`
+- Owner-only product/order management UI protected by a Firebase Auth UID allowlist
 - Firestore security rules, including a public completed-order counter that does not expose customer order details
 - Render Static Site configuration and GitHub-ready source
 - Demo mode if Firebase configuration is absent
@@ -30,7 +30,7 @@ Without Firebase config, the app is preview-only: login and order persistence ar
 5. Publish the included `firestore.rules`.
 6. The package list is based on the 16 December 2026 user-provided Dora Topup screenshots: Weekly ৳158, 2X Weekly ৳316, 3X Weekly ৳474, 5X Weekly ৳790, Monthly ৳790, 2X Monthly ৳1,580, 1 Weekly + 1 Monthly ৳948, 4 Weekly + 1 Monthly ৳1,422; Weekly Lite 1X ৳40, 2X ৳80, 3X ৳120, 5X ৳200; Level Up Level 6 ৳40, Level 10/15/20/25 ৳70 each, Level 30 ৳100, Full Level Up (1270 Diamond) ৳400; diamonds 25 ৳22, 50 ৳36, 115 ৳79, 240 ৳158, 355 ৳237, 480 ৳316, 505 ৳338, 610 ৳400, 850 ৳558, 1090 ৳716, 1240 ৳795, 2530 ৳1,590, 5060 ৳3,200, 10120 ৳6,400. Prices are transcribed from the supplied screenshots and must be reconfirmed before accepting payments because reference prices can change.
 7. New custom packages added from the admin panel are saved with `custom: true` and `game: "Free Fire"`. The built-in reference packages remain fixed in the source code; older Firestore product documents are not allowed to overwrite them. Other games are filtered out of the customer catalogue.
-8. Admin access must be provisioned securely using Firebase Admin SDK from a trusted server or Cloud Function by setting the custom claim `{ "admin": true }` on the owner account UID. Never set admin privileges from browser code or expose a service-account key in GitHub. Until that claim is set, the Admin panel is intentionally hidden and cannot open. After claim assignment, sign out and sign in again; the owner account menu will show **Admin panel**. Customers cannot see the panel or read other customers’ orders.
+8. Admin access uses a single-owner UID allowlist so this can be configured without paid Cloud Functions. Register the owner account in Firebase Authentication, copy that account UID, set `VITE_ADMIN_UID` to that exact UID in Render Environment, and replace `OWNER_FIREBASE_UID` in `firestore.rules` with the same UID before publishing the rules. Only that UID can access admin actions under the Firestore rules. Never put a password, service-account JSON, or private key in GitHub. After configuration, sign out and sign in again. The owner account menu will show **Admin panel**. Customers cannot read other customers’ orders.
 9. After admin login, press **Sync completed order count** once. It counts actual orders with status `Completed` and saves only the public aggregate in `publicStats/orders`. Later status changes update that count automatically. The public counter never exposes order IDs, Player IDs, emails, or payment references.
 
 Collections:
@@ -56,7 +56,7 @@ The checkout stores a manual transaction reference only. It does NOT collect or 
 - Confirm the Level Up Pass price and update the product before launch. The artwork and card are already included.
 - Verify the reference package prices and add your support contacts before launch.
 - Confirm game publisher/top-up partner rules and authorized assets.
-- Configure Firebase and admin custom claims.
+- Configure Firebase and the owner UID allowlist in Render Environment and Firestore Rules.
 - Add server-side validation and payment verification before accepting real payments.
 - Test all flows on mobile and desktop.
 
@@ -68,7 +68,7 @@ The checkout stores a manual transaction reference only. It does NOT collect or 
 - Fixed the `publicStats` Firestore rule to call `isAdmin()` correctly and constrained public product reads to active products.
 
 ## Admin access
-The Admin Panel is intentionally hidden unless the signed-in Firebase user has the server-issued custom claim `admin: true`. Do not set this claim from browser/client code. It must be assigned by a trusted Firebase Admin SDK environment (for example, a secured server-side admin script or Cloud Function) after verifying the owner's account UID. Never publish a service-account JSON file or Admin SDK private key in this repository. After the claim is assigned, sign out and sign back in; the app refreshes the ID token on login and then displays Admin Panel in the account menu.
+The Admin Panel is intentionally hidden unless the signed-in Firebase user UID matches `VITE_ADMIN_UID`. Configure the same UID in Firestore Rules by replacing `OWNER_FIREBASE_UID` before publishing. The Firestore rules enforce the owner restriction; hiding the menu item alone is not security. This avoids requiring a paid Cloud Function for a single-owner setup.
 
 ## Verification status
 Source files and ZIP contents were checked. A full Vite production build still needs to be run in an environment where npm dependencies can be installed; this update must not be described as production-build verified until `npm run build` completes successfully.
@@ -78,3 +78,39 @@ Source files and ZIP contents were checked. A full Vite production build still n
 - Added screenshot-derived Free Fire Like packages (10), Indonesia UID packages (10), Guild Glory Bot packages (4), Premium User packages (4), and Friday Offer Weekly/Monthly entries (2).
 - Premium User entries and Friday Offer entries are intentionally non-purchasable: the screenshots show Premium Unlock Required / Out of stock. Friday Offer card is also hidden from navigation on non-Friday days.
 - Indonesia UID is labelled as a separate Free Fire server category; customers must use an eligible Indonesia-server account.
+
+
+## Category-first storefront update (16 Dec 2026)
+- Friday Limited Offer is displayed at the top of the page and only opens on Friday.
+- Special event cards and Free Fire top-up category cards are displayed in the middle. Selecting a category opens a modal window containing that category's package list; selecting a package opens checkout.
+- Completed Orders is moved to the bottom, after the store sections. The number is intended to come from the public Firestore aggregate, not a hard-coded demo count.
+- Added a floating animated support bubble. Telegram and WhatsApp buttons remain disabled until the owner supplies the official MN TOPUP contact URLs; no unrelated personal contact details were copied.
+- Admin package form now supports choosing a category. Admin can edit a package name and price; new custom packages are saved in Firestore. Admin access still requires a trusted Firebase Auth UID allowlist.
+- `preview.html` is a static layout/interaction preview only. It is not the running React/Firebase app.
+
+## Payment and wallet limitations
+- Checkout remains a manual order request with a payment-method selection and transaction-reference field. It does not connect to bKash/Nagad, verify a transfer, or automatically deduct money.
+- No real stored-value wallet or balance deduction is implemented. Firebase on a free plan is not a payment gateway. Do not collect or store PINs, OTPs, passwords, or card security details. Real payment processing requires a suitable approved provider and secure server-side verification, which is outside this free static-site build.
+- Before launch, enter the actual business payment numbers and support URLs using a secure, owner-controlled configuration; do not publish personal credentials.
+
+## Verification note
+- JSX transpilation syntax check completed with no diagnostics.
+- `npm install` timed out in this environment, so the Vite production build and live React preview could not be run. Do not claim the deployment is production-build verified.
+
+
+### Owner-only admin setup (no Cloud Functions required)
+1. Create/sign in with the owner account using Firebase Authentication > Users.
+2. Copy the owner account UID.
+3. In Render Environment, add `VITE_ADMIN_UID` with that UID.
+4. In `firestore.rules`, replace `OWNER_FIREBASE_UID` with the same UID, then publish the rules.
+5. Redeploy the site and sign in again. The Admin panel appears only for that owner UID.
+
+The UID is an identifier, not a password. Firestore rules are the actual security boundary; hiding the button alone is not security.
+
+## Owner configuration for support and manual payment display
+Add these Render Environment variables only after confirming the official business details:
+- `VITE_SUPPORT_TELEGRAM_URL`
+- `VITE_SUPPORT_WHATSAPP_URL`
+- `VITE_BKASH_NUMBER`
+- `VITE_NAGAD_NUMBER`
+These only display contact/payment details. The app does not verify transfers or debit a stored-value wallet.
