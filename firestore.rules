@@ -9,17 +9,35 @@ service cloud.firestore {
       allow read: if resource.data.active == true || isAdmin();
       allow create, update, delete: if isAdmin();
     }
+
+    // A transaction reference can be claimed only once. The claim and order must
+    // be created together in one Firestore transaction (getAfter checks both writes).
     match /orders/{id} {
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'Pending'
+        && request.resource.data.transactionReference is string
+        && request.resource.data.transactionClaimId is string
+        && getAfter(/databases/$(database)/documents/transactionClaims/$(request.resource.data.transactionClaimId)).data.orderId == id
+        && getAfter(/databases/$(database)/documents/transactionClaims/$(request.resource.data.transactionClaimId)).data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly([
           'uid','email','playerId','serverId','productId','productName',
-          'price','paymentMethod','transactionReference','status','createdAt'
+          'price','paymentMethod','transactionReference','transactionClaimId','status','createdAt'
         ]);
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
       allow update, delete: if isAdmin();
     }
+
+    match /transactionClaims/{claimId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.orderId is string
+        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.transactionClaimId == claimId;
+      allow update, delete: if isAdmin();
+    }
+
     match /paymentSettings/{id} {
       allow read: if true;
       allow create, update, delete: if isAdmin();

@@ -86,3 +86,7 @@ Note: the application source was syntax-transpiled successfully. A full Vite pro
 - Admin can save, enable/disable, or clear the methods/contacts from the Store Control panel.
 - Publish the included `firestore.rules` after replacing `OWNER_FIREBASE_UID` with the owner's Firebase Authentication UID. The same UID must be set as Render `VITE_ADMIN_UID`.
 - Payment and support settings require Firestore access; a failed save displays the Firestore error in the UI.
+
+
+## Order submission and duplicate transaction protection
+The checkout writes the order and a SHA-256 transaction-reference claim in one Firestore transaction. Firestore rules require both writes to exist together, preventing reuse of the same normalized reference. Customer order history and the admin queue use real-time Firestore listeners. Publish the included `firestore.rules` after replacing `OWNER_FIREBASE_UID`, and set the same UID in Render as `VITE_ADMIN_UID`. Manual bKash/Nagad verification is still required; the app does not verify payment with the provider.
