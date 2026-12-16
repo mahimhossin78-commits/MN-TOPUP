@@ -22,24 +22,20 @@ Responsive Free Fire top-up storefront built with React, Vite and Firebase. The 
 5. Press **Commit changes**.
 
 ## 2. Configure Firebase
-1. Create a Firebase project and add a Web App.
+1. Firebase Web App configuration for project `mn-topup-7a89c` is already included in `src/main.jsx`.
 2. Enable **Authentication → Email/Password**.
 3. Create **Cloud Firestore**.
-4. Copy `.env.example` values into Render Environment (see below).
-5. Open `firestore.rules`, replace `OWNER_FIREBASE_UID` with the owner account's Firebase Auth UID, then publish the rules in Firebase Console.
+4. Create the owner account in Firebase Authentication → Users and copy its UID.
+5. Open `firestore.rules`, replace `OWNER_FIREBASE_UID` with that UID, then publish the rules in Firebase Console.
+6. Add the same UID as Render environment variable `VITE_ADMIN_UID` and redeploy. Do not put the owner's password in GitHub.
 
 ## 3. Configure Render Static Site
 1. Render → **New + → Static Site** → connect the GitHub repository.
 2. Build command: `npm install && npm run build`
 3. Publish directory: `dist`
 4. Add these Environment variables in Render, using the actual values from your Firebase Web App:
-   - `VITE_FIREBASE_API_KEY`
-   - `VITE_FIREBASE_AUTH_DOMAIN`
-   - `VITE_FIREBASE_PROJECT_ID`
-   - `VITE_FIREBASE_STORAGE_BUCKET`
-   - `VITE_FIREBASE_MESSAGING_SENDER_ID`
-   - `VITE_FIREBASE_APP_ID`
-   - `VITE_ADMIN_UID` (owner UID only)
+   - `VITE_ADMIN_UID` (owner UID only; required for the admin panel)
+   - Optional: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` (these can override the Firebase config already embedded in `src/main.jsx`)
    - `VITE_BKASH_NUMBER` (official business payment number)
    - `VITE_NAGAD_NUMBER` (official business payment number)
    - `VITE_SUPPORT_TELEGRAM_URL` (official MN TOPUP support URL)
@@ -65,7 +61,7 @@ npm run dev
 npm run build
 ```
 
-Without Firebase configuration, the site is preview-only; account registration, order saving and admin actions will not work.
+Firebase Web App configuration is embedded for project `mn-topup-7a89c`; account registration and order saving still require Authentication, Firestore and published rules to be configured correctly. Admin access additionally requires `VITE_ADMIN_UID`.
 
 ## Verification status
 - ZIP archive integrity checked.

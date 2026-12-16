@@ -9,11 +9,11 @@ MN TOPUP — GitHub-এ আপলোড করার সহজ নিয়ম (And
 ৭) Render-এ Static Site তৈরি করুন:
    Build command: npm install && npm run build
    Publish directory: dist
-৮) Firebase ও পেমেন্টের আসল তথ্য README.md অনুযায়ী Render Environment-এ বসান।
+৮) Firebase Web App কনফিগারেশন এই ZIP-এর src/main.jsx ফাইলে আগে থেকেই বসানো আছে। Firebase Authentication ও Firestore চালু করুন এবং README.md অনুযায়ী Owner UID ও পেমেন্ট/সাপোর্ট তথ্য Render Environment-এ বসান।
 ৯) Deploy log-এ Successful দেখালে সাইট পরীক্ষা করুন।
 
 সতর্কতা:
 - bKash/Nagad PIN বা OTP কখনো ওয়েবসাইটে দেবেন না।
 - নিজের আসল পেমেন্ট নম্বর ও সাপোর্ট লিংক নিজে কনফিগার করবেন।
 - এই ZIP-এ স্বয়ংক্রিয় টাকা যাচাই বা Wallet balance deduction নেই।
-- Firebase configure না করলে Login/Order/Admin কাজ করবে না।
+- Firebase Authentication ও Firestore চালু করে Rules Publish না করলে Login/Order কাজ করবে না। Admin-এর জন্য Render-এ VITE_ADMIN_UID বসাতে হবে।
