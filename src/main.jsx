@@ -114,6 +114,8 @@ function App() {
   const [completedCount,setCompletedCount] = useState(0);
   const [checkoutOpen,setCheckoutOpen] = useState(false);
   const [adminOpen,setAdminOpen] = useState(false);
+  const [selectedCategory,setSelectedCategory] = useState(null);
+  const [supportOpen,setSupportOpen] = useState(false);
   const [email,setEmail] = useState("");
   const [password,setPassword] = useState("");
   const [displayName,setDisplayName] = useState("");
@@ -132,8 +134,7 @@ function App() {
     return onAuthStateChanged(auth, async current => {
       setUser(current);
       if (!current) { setIsAdmin(false); setOrders([]); return; }
-      const token = await current.getIdTokenResult(true);
-      const adminUser = token.claims.admin === true;
+      const adminUser = Boolean(env.VITE_ADMIN_UID && current.uid === env.VITE_ADMIN_UID);
       setIsAdmin(adminUser);
       if (db) {
         try {
@@ -149,8 +150,11 @@ function App() {
     if (!db) return;
     getDocs(query(collection(db,"products"),where("active","==",true))).then(snapshot => {
       if (!snapshot.empty) {
-        const customFreeFire = snapshot.docs.map(item=>({id:item.id,...item.data()})).filter(p=>p.active !== false && p.game === "Free Fire" && p.custom === true).map(p=>({...p,category:p.category || "diamonds",image:p.image || "/packages/diamond-50.webp"}));
-        setProducts([...seedProducts,...customFreeFire]);
+        const firestoreProducts = snapshot.docs.map(item=>({id:item.id,...item.data()})).filter(p=>p.active !== false && p.game === "Free Fire").map(p=>({...p,category:p.category || "diamonds",image:p.image || "/packages/diamond-50.webp"}));
+        const overrides = new Map(firestoreProducts.map(p=>[p.id,p]));
+        const mergedSeeds = seedProducts.filter(p=>!overrides.has(p.id) || overrides.get(p.id).active !== false).map(p=>({...p,...(overrides.get(p.id)||{})}));
+        const extras = firestoreProducts.filter(p=>!seedProducts.some(seed=>seed.id===p.id));
+        setProducts([...mergedSeeds,...extras]);
       }
     }).catch(error=>console.warn("Using sample catalog:",error.message));
     getDoc(doc(db,"publicStats","orders")).then(snapshot => {
@@ -218,19 +222,21 @@ function App() {
 
   async function adminAddProduct(event) {
     event.preventDefault();
-    if (!isAdmin || !db) return notify("Admin permission and Firebase are required.");
+    if (!isAdmin || !db) return notify("Owner account and Firebase are required.");
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
     try {
       const ref = doc(collection(db,"products"));
-      await setDoc(ref,{name:data.name,game:"Free Fire",category:"diamonds",image:"/packages/diamond-50.webp",amount:data.amount || data.name,price:Number(data.price),badge:data.badge || "",active:true,custom:true});
-      setProducts(current=>[...current,{id:ref.id,name:data.name,game:"Free Fire",category:"diamonds",image:"/packages/diamond-50.webp",amount:data.amount || data.name,price:Number(data.price),badge:data.badge || "",custom:true}]);
+      const imageByCategory={"weekly-monthly":"/packages/weekly.webp","weekly-lite":"/packages/weekly.webp","level-up":"/packages/level-up.webp","diamonds":"/packages/diamond-50.webp","likes":"/categories/like-topup.jpg","indonesia":"/categories/indonesia-uid.jpg","guild-glory":"/categories/guild-glory.jpg","premium-user":"/categories/premium-user.jpg","friday-offer":"/categories/friday-offer.jpg"};
+      const item={name:data.name,game:"Free Fire",category:data.category||"diamonds",image:imageByCategory[data.category]||"/packages/diamond-50.webp",amount:data.amount || data.name,price:Number(data.price),badge:data.badge || "",active:true,custom:true};
+      await setDoc(ref,item);
+      setProducts(current=>[...current,{id:ref.id,...item}]);
       form.reset(); notify("Product added.");
     } catch(error) { notify(error.message); }
   }
 
   async function adminUpdateOrder(orderId,status) {
-    if (!isAdmin || !db) return notify("Admin permission and Firebase are required.");
+    if (!isAdmin || !db) return notify("Owner account and Firebase are required.");
     try {
       const orderRef = doc(db,"orders",orderId);
       const statsRef = doc(db,"publicStats","orders");
@@ -253,7 +259,7 @@ function App() {
   }
 
   async function syncCompletedCount() {
-    if (!isAdmin || !db) return notify("Admin permission and Firebase are required.");
+    if (!isAdmin || !db) return notify("Owner account and Firebase are required.");
     try {
       const result = await getCountFromServer(query(collection(db,"orders"),where("status","==","Completed")));
       const count = result.data().count;
@@ -263,8 +269,17 @@ function App() {
     } catch(error) { notify(error.message); }
   }
 
+  async function adminEditProduct(product) {
+    if (!isAdmin || !db) return notify("Owner account and Firebase are required.");
+    const nextName=window.prompt("Package name",product.name); if(nextName===null) return;
+    const nextPrice=window.prompt("Price in BDT",String(product.price)); if(nextPrice===null) return;
+    const price=Number(nextPrice); if(!nextName.trim()||!Number.isFinite(price)||price<=0) return notify("Enter a valid package name and price.");
+    try { const next={...product,name:nextName.trim(),amount:nextName.trim(),price,active:true,game:"Free Fire"}; await setDoc(doc(db,"products",product.id),next,{merge:true}); setProducts(current=>current.map(p=>p.id===product.id?next:p)); notify("Package updated."); }
+    catch(error){notify(error.message);}
+  }
+
   async function adminDeleteProduct(productId) {
-    if (!isAdmin || !db) return notify("Admin permission and Firebase are required.");
+    if (!isAdmin || !db) return notify("Owner account and Firebase are required.");
     if (!products.find(p=>p.id===productId)?.custom) return notify("Default reference packages are fixed in the site code.");
     try { await deleteDoc(doc(db,"products",productId)); setProducts(current=>current.filter(p=>p.id!==productId)); notify("Product deleted."); }
     catch(error) { notify(error.message); }
@@ -280,7 +295,7 @@ function App() {
     <header className="header">
       <a className="brand" href="#"><img className="brand-logo" src="/mn-topup-logo.svg" alt="MN TOPUP logo"/><span>MN <b>TOPUP</b><small>LEVEL UP YOUR GAME</small></span></a>
       <nav className={menuOpen?"nav nav-open":"nav"}>
-        <a href="#games" onClick={()=>setMenuOpen(false)}>Free Fire</a><a href="#offers" onClick={()=>setMenuOpen(false)}>Offers</a><a href="#steps" onClick={()=>setMenuOpen(false)}>How it works</a><a href="#support" onClick={()=>setMenuOpen(false)}>Support</a>
+        <a href="#categories" onClick={()=>setMenuOpen(false)}>Free Fire</a><a href="#categories" onClick={()=>setMenuOpen(false)}>Offers</a><a href="#steps" onClick={()=>setMenuOpen(false)}>How it works</a><a href="#support" onClick={()=>setMenuOpen(false)}>Support</a>
       </nav>
       <div className="header-actions">
         <button className="cart-icon" onClick={()=>setCheckoutOpen(true)} aria-label="Open cart"><ShoppingCart size={18}/><i>{cart.length}</i></button>
@@ -291,13 +306,19 @@ function App() {
     </header>
 
     <main>
+      <section className="friday-feature" aria-label="Friday limited offer">
+        <div className="friday-copy"><span className="eyebrow"><Flame size={14}/> LIMITED-TIME SPECIAL</span><h2>FRIDAY <em>OFFER</em></h2><p>{isFriday ? "Friday offer window is open. Check availability before ordering." : "A special offer that opens on Friday only."}</p></div>
+        <img src="/categories/friday-offer.jpg" alt="Friday limited offer"/>
+        <button className="btn-primary" onClick={()=>{if(!isFriday){notify("Friday Offer is available only on Fridays.");return;}setSelectedCategory("friday-offer")}}>{isFriday?"View Friday offer":"Friday only"} <ArrowRight size={16}/></button>
+      </section>
+
       <section className="hero">
         <div className="hero-grid"></div><div className="hero-copy">
           <div className="eyebrow"><span className="pulse-dot"></span> THE NEXT LEVEL STARTS HERE</div>
           <h1>POWER UP.<br/><em>PLAY ON.</em></h1>
-          <p>Free Fire diamonds and memberships for Bangladesh. Choose your package, enter your Player ID and track your order.</p>
-          <div className="hero-actions"><a className="btn-primary" href="#games">Explore packages <ArrowRight size={17}/></a><a className="btn-quiet" href="#steps">How it works <ArrowRight size={15}/></a></div>
-          <div className="hero-metrics"><div><b>Free Fire</b><span>BD Server packages</span></div><div><b>{seedProducts.length} Packs</b><span>Available options</span></div><div><b>{completedCount.toLocaleString("en-BD")}</b><span>Orders completed</span></div></div>
+          <p>Free Fire Bangladesh top-ups and memberships. Choose a category, select a package and track your order.</p>
+          <div className="hero-actions"><a className="btn-primary" href="#categories">Explore packages <ArrowRight size={17}/></a><a className="btn-quiet" href="#steps">How it works <ArrowRight size={15}/></a></div>
+          <div className="hero-metrics"><div><b>Free Fire</b><span>BD Server packages</span></div><div><b>{seedProducts.length} Packs</b><span>Available options</span></div></div>
         </div>
         <div className="hero-visual"><div className="halo halo-a"></div><div className="halo halo-b"></div><div className="ring ring-a"></div><div className="ring ring-b"></div>
           <div className="float-label label-a"><Flame size={15}/> GAME ON</div><div className="float-label label-b"><BadgeCheck size={15}/> TOP-UP STORE</div>
@@ -305,52 +326,49 @@ function App() {
         </div>
       </section>
 
-      <section className="completed-banner"><div><span className="eyebrow">CUSTOMER ORDERS</span><h2>{completedCount.toLocaleString("en-BD")} <em>Orders Completed</em></h2><p>Live count of completed orders recorded in MN TOPUP.</p></div><div className="completed-icon"><CheckCircle2 size={34}/></div></section>
+      <section className="benefits"><div><ShieldCheck/><span><b>Account-first orders</b><small>Orders linked to your account</small></span></div><div><Zap/><span><b>Simple checkout</b><small>Clear steps, less friction</small></span></div><div><Headphones/><span><b>Customer support</b><small>Telegram & WhatsApp support</small></span></div><div><BadgeCheck/><span><b>Order tracking</b><small>See your latest status</small></span></div></section>
 
-      <section className="benefits"><div><ShieldCheck/><span><b>Account-first orders</b><small>Orders linked to your account</small></span></div><div><Zap/><span><b>Simple checkout</b><small>Clear steps, less friction</small></span></div><div><Headphones/><span><b>Customer support</b><small>Help when you need it</small></span></div><div><BadgeCheck/><span><b>Order tracking</b><small>See your latest status</small></span></div></section>
-
-      <section className="category-showcase" aria-label="Free Fire categories">
-        <div className="category-heading"><div><div className="eyebrow">BROWSE BY CATEGORY</div><h2>Choose your <em>top-up</em></h2><p>Free Fire Bangladesh and selected UID categories.</p></div><span className="category-count">06 CATEGORIES</span></div>
+      <section className="category-showcase" id="categories" aria-label="Free Fire categories">
+        <div className="category-heading"><div><div className="eyebrow">SPECIAL OFFERS & TOP-UP EVENTS</div><h2>Choose your <em>category</em></h2><p>Open a card to view every package inside that category.</p></div><span className="category-count">FREE FIRE ONLY</span></div>
+        <div className="event-grid">
+          <button className="event-card" onClick={()=>setSelectedCategory("premium-user")}><img src="/categories/premium-user.jpg" alt="Premium User"/><span><b>Premium User</b><small>Special membership offers</small></span><ArrowRight/></button>
+          <button className="event-card" onClick={()=>setSelectedCategory("guild-glory")}><img src="/categories/guild-glory.jpg" alt="Guild Glory"/><span><b>Guild Glory Bot</b><small>Guild service packages</small></span><ArrowRight/></button>
+          <button className="event-card" onClick={()=>setSelectedCategory("level-up")}><img src="/categories/level-up-pass.jpg" alt="Level Up Pass"/><span><b>Level Up Pass</b><small>Level-based offers</small></span><ArrowRight/></button>
+        </div>
+        <div className="category-heading topup-heading"><div><div className="eyebrow">TOP-UP CATEGORIES</div><h2>Browse <em>packages</em></h2></div></div>
         <div className="category-grid">
-          <a className="category-tile" href="#group-weekly-monthly"><img src="/categories/weekly-monthly.jpg" alt="Weekly and Monthly"/><span><b>Weekly / Monthly</b><small>Membership packages</small></span><ArrowRight/></a>
-          <a className="category-tile" href="#group-weekly-lite"><img src="/categories/weekly-lite.jpg" alt="Weekly Lite"/><span><b>Weekly Lite</b><small>Lite membership</small></span><ArrowRight/></a>
-          <a className="category-tile" href="#group-level-up"><img src="/categories/level-up-pass.jpg" alt="Level Up Pass"/><span><b>Level Up Pass</b><small>Level-based packages</small></span><ArrowRight/></a>
-          <a className="category-tile" href="#group-diamonds"><img src="/categories/uid-topup-bd.jpg" alt="UID Topup Bangladesh"/><span><b>UID Top-Up · BD</b><small>Diamond packages</small></span><ArrowRight/></a>
-          <a className="category-tile" href="#group-likes"><img src="/categories/like-topup.jpg" alt="Like Topup"/><span><b>Like Top-Up</b><small>Free Fire profile likes</small></span><ArrowRight/></a>
-          <a className="category-tile" href="#group-indonesia"><img src="/categories/indonesia-uid.jpg" alt="Indonesia UID"/><span><b>Indonesia UID</b><small>Free Fire Indonesia server</small></span><ArrowRight/></a>
+          <button className="category-tile" onClick={()=>setSelectedCategory("weekly-monthly")}><img src="/categories/weekly-monthly.jpg" alt="Weekly and Monthly"/><span><b>Weekly / Monthly</b><small>Membership packages</small></span><ArrowRight/></button>
+          <button className="category-tile" onClick={()=>setSelectedCategory("weekly-lite")}><img src="/categories/weekly-lite.jpg" alt="Weekly Lite"/><span><b>Weekly Lite</b><small>Lite membership</small></span><ArrowRight/></button>
+          <button className="category-tile" onClick={()=>setSelectedCategory("level-up")}><img src="/categories/level-up-pass.jpg" alt="Level Up Pass"/><span><b>Level Up Pass</b><small>Level-based packages</small></span><ArrowRight/></button>
+          <button className="category-tile" onClick={()=>setSelectedCategory("diamonds")}><img src="/categories/uid-topup-bd.jpg" alt="UID Topup Bangladesh"/><span><b>UID Top-Up · BD</b><small>Diamond packages</small></span><ArrowRight/></button>
+          <button className="category-tile" onClick={()=>setSelectedCategory("likes")}><img src="/categories/like-topup.jpg" alt="Like Topup"/><span><b>Like Top-Up</b><small>Profile like packages</small></span><ArrowRight/></button>
+          <button className="category-tile" onClick={()=>setSelectedCategory("indonesia")}><img src="/categories/indonesia-uid.jpg" alt="Indonesia UID"/><span><b>Indonesia UID</b><small>Indonesia server packages</small></span><ArrowRight/></button>
         </div>
       </section>
 
-      <section className="section" id="games"><div className="section-title"><div><div className="eyebrow">FREE FIRE • BANGLADESH SERVER</div><h2>Free Fire <em>Top-Up</em></h2><p>Select a diamond or membership package below.</p></div><label className="search"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search Free Fire packages"/></label></div>
-        <div className="filters"><button className="selected"><Flame size={15}/> Free Fire Bangladesh</button></div>
-        {packageGroups.map(group=>group.items.length>0&&<div className="package-group" id={`group-${group.id}`} key={group.id}>
-          <div className="package-group-title"><span>{group.eyebrow}</span><h3>{group.title.split(" ")[0]} <em>{group.title.split(" ").slice(1).join(" ")}</em></h3></div>
-          <div className="products">{group.items.map((p,index)=><article className="product" key={p.id} style={{"--i":index}}>
-            <div className="product-art ff"><img src={p.image || "/packages/diamond-50.webp"} alt={`${p.name} package artwork`} loading="lazy"/><span className="game-label">FREE FIRE · BD SERVER</span>{p.badge&&<span className="badge">{p.badge}</span>}</div>
-            <div className="product-body"><b>{p.name}</b><small>{p.amount}</small><div className="product-bottom"><strong>{money(p.price)}</strong><button disabled={p.locked===true} onClick={()=>{setCart(c=>[...c,p]);notify(`${p.name} added to cart`)}}>{p.locked?<X size={14}/>:<Plus size={15}/>} {p.locked?"Unavailable":"Add"}</button></div></div>
-          </article>)}</div>
-        </div>)}
-        {!shownProducts.length&&<div className="empty">No matching Free Fire packages found.</div>}
-      </section>
+      {selectedCategory&&<div className="overlay category-overlay" onMouseDown={e=>e.target===e.currentTarget&&setSelectedCategory(null)}><div className="modal category-modal"><button className="close" onClick={()=>setSelectedCategory(null)}><X/></button><div className="eyebrow">MN TOPUP / FREE FIRE</div><h2>{({"weekly-monthly":"Weekly / Monthly","weekly-lite":"Weekly Lite","level-up":"Level Up Pass","diamonds":"UID Top-Up · BD","likes":"Like Top-Up","indonesia":"Indonesia UID","guild-glory":"Guild Glory Bot","premium-user":"Premium User","friday-offer":"Friday Limited Offer"})[selectedCategory]}</h2><p className="muted">Select a package below to continue to checkout.</p>
+        {selectedCategory==="friday-offer"&&!isFriday?<div className="empty">This limited offer opens on Fridays only.</div>:<div className="modal-products">{shownProducts.filter(p=>p.category===selectedCategory).map((p,index)=><article className="product" key={p.id} style={{"--i":index}}><div className="product-art ff"><img src={p.image||"/packages/diamond-50.webp"} alt={`${p.name} artwork`}/><span className="game-label">FREE FIRE</span>{p.badge&&<span className="badge">{p.badge}</span>}</div><div className="product-body"><b>{p.name}</b><small>{p.amount}</small><div className="product-bottom"><strong>{money(p.price)}</strong><button disabled={p.locked===true} onClick={()=>{setCart([p]);setCheckoutOpen(true);setSelectedCategory(null)}}>{p.locked?<X size={14}/>:<ArrowRight size={15}/>} {p.locked?"Unavailable":"Select"}</button></div></div></article>)}</div>}
+        {shownProducts.filter(p=>p.category===selectedCategory).length===0&&selectedCategory!=="friday-offer"&&<div className="empty">No packages in this category yet.</div>}
+      </div></div>}
 
-      <section className="offers-section" id="offers"><div className="category-heading"><div><div className="eyebrow">SPECIAL OFFERS</div><h2>Limited-time <em>events</em></h2><p>Offer artwork and categories based on your reference screenshots.</p></div></div><div className="offer-grid"><a className="offer-tile" href="#group-guild-glory"><img src="/categories/guild-glory.jpg" alt="Guild Glory Bot offer"/><span><b>Guild Glory Bot</b><small>Offer details need confirmation</small></span></a><a className="offer-tile" href="#group-premium-user"><img src="/categories/premium-user.jpg" alt="Premium User offer"/><span><b>Premium User</b><small>See available memberships</small></span></a><a className={isFriday?"offer-tile":"offer-tile offer-locked"} href={isFriday?"#group-friday-offer":undefined} aria-disabled={!isFriday} onClick={e=>{if(!isFriday){e.preventDefault();notify("Friday Offer is available only on Fridays.")}}}><img src="/categories/friday-offer.jpg" alt="Friday Offer"/><span><b>Friday Offer</b><small>{isFriday?"Friday only · currently out of stock":"Opens on Friday only"}</small></span><i>{isFriday?"OPEN":"FRIDAY ONLY"}</i></a></div></section>
-
-      <section className="section steps" id="steps"><div className="center-title"><div className="eyebrow">EASY AS 1, 2, 3</div><h2>Top up in <em>three steps</em></h2><p>A clear process from choosing a package to tracking your order.</p></div><div className="step-grid"><article><span>01</span><div className="step-icon"><Gamepad2/></div><h3>Choose a package</h3><p>Select your Free Fire Bangladesh package.</p></article><article><span>02</span><div className="step-icon"><Wallet/></div><h3>Enter player details</h3><p>Enter your Free Fire Player ID and select a payment method.</p></article><article><span>03</span><div className="step-icon"><CheckCircle2/></div><h3>Track your order</h3><p>Sign in to see the latest order status.</p></article></div></section>
+      <section className="section steps" id="steps"><div className="center-title"><div className="eyebrow">EASY AS 1, 2, 3</div><h2>Top up in <em>three steps</em></h2><p>Choose a package, enter your player details and track your order.</p></div><div className="step-grid"><article><span>01</span><div className="step-icon"><Gamepad2/></div><h3>Choose a category</h3><p>Open a category card and select your package.</p></article><article><span>02</span><div className="step-icon"><Wallet/></div><h3>Enter order details</h3><p>Enter your Free Fire Player ID and payment reference.</p></article><article><span>03</span><div className="step-icon"><CheckCircle2/></div><h3>Track your order</h3><p>Sign in to see the latest order status.</p></article></div></section>
 
       {user&&<section className="section order-section" id="orders"><div className="section-title"><div><div className="eyebrow">YOUR ACCOUNT</div><h2>Order <em>history</em></h2></div></div>{orders.length?<div className="order-list">{orders.map(order=><div className="order-row" key={order.id}><div><b>{order.productName}</b><small>Player ID: {order.playerId} · {order.id}</small></div><strong>{money(order.price)}</strong><span className="status">{order.status}</span></div>)}</div>:<div className="empty">You haven't placed an order yet.</div>}</section>}
 
-      {isAdmin&&<section className="section admin-section" id="admin"><div className="section-title"><div><div className="eyebrow">ADMIN ACCESS VERIFIED</div><h2>Store <em>control</em></h2></div></div><p className="admin-note">Admin access is verified using the Firebase custom claim. Changes below are protected by Firestore rules.</p><form className="admin-add" onSubmit={adminAddProduct}><input name="name" required placeholder="Free Fire package name"/><input name="amount" placeholder="Amount label"/><input name="price" type="number" min="1" required placeholder="Price ৳"/><input name="badge" placeholder="Badge (optional)"/><button className="btn-primary">Add Free Fire pack <Plus size={15}/></button></form><button className="btn-outline" type="button" onClick={syncCompletedCount}>Sync completed order count</button><div className="admin-products">{products.map(p=><div key={p.id}><span><b>{p.name}</b><small>{p.game} · {money(p.price)}</small></span><button onClick={()=>adminDeleteProduct(p.id)} aria-label="Delete product" disabled={!p.custom} title={p.custom?"Delete custom package":"Default package"}><Trash2 size={15}/></button></div>)}</div><h3 className="admin-subtitle">Customer orders</h3><div className="order-list">{orders.map(order=><div className="order-row" key={order.id}><div><b>{order.productName}</b><small>{order.email} · Player ID {order.playerId}</small></div><strong>{money(order.price)}</strong><select value={order.status} onChange={e=>adminUpdateOrder(order.id,e.target.value)}><option>Pending</option><option>Processing</option><option>Confirmed</option><option>Completed</option><option>Rejected</option><option>Cancelled</option></select></div>)}</div></section>}
+      {isAdmin&&<section className="section admin-section" id="admin"><div className="section-title"><div><div className="eyebrow">ADMIN ACCESS VERIFIED</div><h2>Store <em>control</em></h2></div></div><p className="admin-note">Owner access is verified by the Firebase Auth UID allowlist. Changes below are protected by Firestore rules.</p><form className="admin-add" onSubmit={adminAddProduct}><input name="name" required placeholder="Free Fire package name"/><input name="amount" placeholder="Amount label"/><input name="price" type="number" min="1" required placeholder="Price ৳"/><select name="category"><option value="diamonds">Diamonds</option><option value="weekly-monthly">Weekly / Monthly</option><option value="weekly-lite">Weekly Lite</option><option value="level-up">Level Up Pass</option><option value="likes">Like Top-Up</option><option value="indonesia">Indonesia UID</option><option value="guild-glory">Guild Glory</option><option value="premium-user">Premium User</option></select><input name="badge" placeholder="Badge (optional)"/><button className="btn-primary">Add Free Fire pack <Plus size={15}/></button></form><button className="btn-outline" type="button" onClick={syncCompletedCount}>Sync completed order count</button><div className="admin-products">{products.map(p=><div key={p.id}><span><b>{p.name}</b><small>{p.game} · {money(p.price)}</small></span><div className="admin-product-actions"><button onClick={()=>adminEditProduct(p)} aria-label="Edit package" title="Edit package"><Plus size={15}/></button><button onClick={()=>adminDeleteProduct(p.id)} aria-label="Delete product" disabled={!p.custom} title={p.custom?"Delete custom package":"Default package"}><Trash2 size={15}/></button></div></div>)}</div><h3 className="admin-subtitle">Customer orders</h3><div className="order-list">{orders.map(order=><div className="order-row" key={order.id}><div><b>{order.productName}</b><small>{order.email} · Player ID {order.playerId}</small></div><strong>{money(order.price)}</strong><select value={order.status} onChange={e=>adminUpdateOrder(order.id,e.target.value)}><option>Pending</option><option>Processing</option><option>Confirmed</option><option>Completed</option><option>Rejected</option><option>Cancelled</option></select></div>)}</div></section>}
 
-      <section className="support" id="support"><div className="support-symbol"><Headphones/></div><div><div className="eyebrow">WE'RE HERE TO HELP</div><h2>Need a hand? <em>Talk to us.</em></h2><p>Contact details can be added here once your official support channel is ready.</p></div><a className="btn-primary" href="https://www.facebook.com/" target="_blank" rel="noreferrer">Contact support <MessageCircle size={17}/></a></section>
+      <section className="support" id="support"><div className="support-symbol"><Headphones/></div><div><div className="eyebrow">WE'RE HERE TO HELP</div><h2>Need a hand? <em>Talk to us.</em></h2><p>Choose Telegram or WhatsApp from the floating support button.</p></div><button className="btn-primary" onClick={()=>setSupportOpen(true)}>Open support <MessageCircle size={17}/></button></section>
     </main>
+    <section className="completed-banner completed-bottom"><div><span className="eyebrow">CUSTOMER ORDERS</span><h2>{completedCount.toLocaleString("en-BD")} <em>Orders Completed</em></h2><p>Live count of completed orders recorded in MN TOPUP.</p></div><div className="completed-icon"><CheckCircle2 size={34}/></div></section>
     <footer className="footer"><a className="brand" href="#"><img className="brand-logo" src="/mn-topup-logo.svg" alt="MN TOPUP logo"/><span>MN <b>TOPUP</b><small>LEVEL UP YOUR GAME</small></span></a><p>© {new Date().getFullYear()} MN TOPUP. All rights reserved.</p><div><a href="#games">Games</a><a href="#steps">How it works</a><a href="#support">Support</a></div></footer>
 
     {cart.length>0&&<div className="cart-bar"><span>{cart.length} item(s) · <b>{money(total)}</b></span><button onClick={()=>setCheckoutOpen(true)}>Checkout <ArrowRight size={16}/></button></div>}
 
     {authOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setAuthOpen(false)}><div className="modal"><button className="close" onClick={()=>setAuthOpen(false)}><X/></button><div className="modal-logo"><Zap fill="currentColor"/></div><div className="eyebrow">MN TOPUP ACCOUNT</div><h2>{authMode==="login"?"Welcome back":"Create account"}</h2><p className="muted">{authMode==="login"?"Sign in to access your order history.":"Create an account to place and track orders."}</p><form onSubmit={handleAuth} className="form">{authMode==="register"&&<label>Full name<input required value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="Your name"/></label>}<label>Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/></label><label>Password<input required minLength="6" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 6 characters"/></label><button className="btn-primary wide" disabled={busy}>{busy?"Please wait...":authMode==="login"?"Sign in":"Create account"} <ArrowRight size={16}/></button></form><button className="switch" onClick={()=>setAuthMode(authMode==="login"?"register":"login")}>{authMode==="login"?"New customer? Create an account":"Already registered? Sign in"}</button>{!firebaseReady&&<p className="warning">Demo preview: add Firebase configuration to activate real login and database features.</p>}</div></div>}
 
-    {checkoutOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setCheckoutOpen(false)}><div className="modal checkout"><button className="close" onClick={()=>setCheckoutOpen(false)}><X/></button><div className="eyebrow">ORDER CHECKOUT</div><h2>Complete your <em>order</em></h2><div className="checkout-lines">{cart.map((item,index)=><div key={index}><span>{item.name}</span><b>{money(item.price)}</b><button onClick={()=>setCart(c=>c.filter((_,i)=>i!==index))}><Trash2 size={14}/></button></div>)}</div><div className="total"><span>Total</span><b>{money(total)}</b></div><form onSubmit={submitOrder} className="form"><label>{cart.some(item=>item.category==="guild-glory")?"Guild ID":"Player ID"}<input required value={playerId} onChange={e=>setPlayerId(e.target.value)} placeholder={cart.some(item=>item.category==="guild-glory")?"Enter your Guild ID":"Enter your Free Fire Player ID"}/></label><label>Server / Zone ID <small>Optional</small><input value={serverId} onChange={e=>setServerId(e.target.value)} placeholder="If required for your game"/></label><label>Payment method<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)}><option>bKash</option><option>Nagad</option><option>Rocket</option></select></label><label>Transaction reference <small>Optional</small><input value={transactionReference} onChange={e=>setTransactionReference(e.target.value)} placeholder="Reference only — do not enter PIN or OTP"/></label><p className="warning">This is an order-request demo. It does not collect or verify payments. Never share your PIN, OTP or account password.</p><button className="btn-primary wide" disabled={busy||!cart.length}>{busy?"Submitting...":`Submit order · ${money(total)}`} <ArrowRight size={16}/></button></form></div></div>}
+    {checkoutOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setCheckoutOpen(false)}><div className="modal checkout"><button className="close" onClick={()=>setCheckoutOpen(false)}><X/></button><div className="eyebrow">ORDER CHECKOUT</div><h2>Complete your <em>order</em></h2><div className="checkout-lines">{cart.map((item,index)=><div key={index}><span>{item.name}</span><b>{money(item.price)}</b><button onClick={()=>setCart(c=>c.filter((_,i)=>i!==index))}><Trash2 size={14}/></button></div>)}</div><div className="total"><span>Total</span><b>{money(total)}</b></div><form onSubmit={submitOrder} className="form"><label>{cart.some(item=>item.category==="guild-glory")?"Guild ID":"Player ID"}<input required value={playerId} onChange={e=>setPlayerId(e.target.value)} placeholder={cart.some(item=>item.category==="guild-glory")?"Enter your Guild ID":"Enter your Free Fire Player ID"}/></label><label>Server / Zone ID <small>Optional</small><input value={serverId} onChange={e=>setServerId(e.target.value)} placeholder="If required for your game"/></label><label>Payment method<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)}><option>bKash</option><option>Nagad</option></select></label><div className="payment-instructions"><b>{paymentMethod} payment details</b><span>{paymentMethod==="bKash"?(env.VITE_BKASH_NUMBER||"Owner must configure the official bKash number."):(env.VITE_NAGAD_NUMBER||"Owner must configure the official Nagad number.")}</span><small>Manual order request only. Never enter a PIN or OTP here.</small></div><label>Transaction reference <small>Optional</small><input value={transactionReference} onChange={e=>setTransactionReference(e.target.value)} placeholder="Reference only — do not enter PIN or OTP"/></label><p className="warning">This is an order-request demo. It does not collect or verify payments. Never share your PIN, OTP or account password.</p><button className="btn-primary wide" disabled={busy||!cart.length}>{busy?"Submitting...":`Submit order · ${money(total)}`} <ArrowRight size={16}/></button></form></div></div>}
 
+    <div className="floating-support-wrap">{supportOpen&&<div className="support-pop"><b>MN TOPUP Support</b>{env.VITE_SUPPORT_TELEGRAM_URL?<a href={env.VITE_SUPPORT_TELEGRAM_URL} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Telegram</a>:<button type="button" disabled><MessageCircle size={16}/> Telegram · link not set</button>}{env.VITE_SUPPORT_WHATSAPP_URL?<a href={env.VITE_SUPPORT_WHATSAPP_URL} target="_blank" rel="noreferrer"><MessageCircle size={16}/> WhatsApp</a>:<button type="button" disabled><MessageCircle size={16}/> WhatsApp · link not set</button>}<small>Official support links are owner-configured.</small></div>}<button className="floating-support" onClick={()=>setSupportOpen(v=>!v)} aria-label="Open support"><MessageCircle size={24}/><i></i></button></div>
     {toast&&<div className="toast"><CheckCircle2 size={17}/>{toast}<button onClick={()=>setToast("")}><X size={14}/></button></div>}
     <div className="mode-note">{firebaseReady?"Firebase configured":"Preview mode — Firebase setup required"}</div>
   </div>;
