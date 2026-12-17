@@ -1,0 +1,31 @@
+MN TOPUP — Profile / Notice Board / Recent Orders UI update
+
+এই আপডেটে:
+1. উপরের সরু announcement bar বদলে animated Notice Board করা হয়েছে।
+2. Notice Board-এ “সব সময় সার্ভার অন আছে” লেখা দেখায়। এটি UI notice; Render uptime guarantee নয়।
+3. বড় Diamond Boost hero card/animation সরানো হয়েছে।
+4. Hero section পরিষ্কার ও responsive করা হয়েছে।
+5. Login করা গ্রাহকের নিজের Recent Orders তালিকা নাম/প্যাকেজ/মূল্য/স্ট্যাটাসসহ দেখায়।
+6. Profile side drawer-এ My Account, My Orders, My Codes, My Transaction, Add Money, Contact Us, Support এবং Admin Panel link আছে।
+7. Profile-এ completed order-এর মোট খরচ ধরে Bronze থেকে Grand Master rank দেখায়। Rank হিসাব কেবল বর্তমান ব্যবহারকারীর Completed orders থেকে হয়।
+8. Premium User category Platinum threshold (৳5,001 completed spend) না হলে খুলবে না। এটি এই build-এর প্রাথমিক rule; admin-configurable নয়।
+9. Friday Offer-এর আগের Friday-only logic অপরিবর্তিত।
+
+গুরুত্বপূর্ণ সীমাবদ্ধতা:
+- My Codes এখন empty-state placeholder; code issue/redeem backend নেই।
+- Add Money এখন placeholder; wallet balance বা deposit approval backend নেই। ভুল/মিথ্যা balance দেখানো হয় না। Wallet চালু করতে নতুন Firestore collections, security rules এবং admin approval flow লাগবে।
+- Transaction history-তে শুধু নিজের order payment references দেখায়; আলাদা wallet transaction ledger নেই।
+- Recent Orders-এ শুধু লগইন করা গ্রাহকের নিজের অর্ডার দেখায়। অন্য গ্রাহকের নাম/অর্ডার প্রকাশ করা হয়নি, কারণ বর্তমান Firestore rules private order history বজায় রাখে।
+- Rank হিসাব completed orders-এর বর্তমান history থেকে; পুরোনো order history-তে Completed status না থাকলে spend গণনায় আসবে না।
+- Premium unlock threshold ৳5,001 (Platinum) প্রাথমিকভাবে নির্ধারিত। পরিবর্তন করতে src/main.jsx-এর premiumUnlocked threshold এবং UI notice একইভাবে আপডেট করতে হবে।
+
+GitHub আপলোড:
+1. ZIP Extract করুন।
+2. ভেতরের MN-TOPUP ফোল্ডারের সব ফাইল repository root-এ upload করে পুরোনো ফাইল replace করুন।
+3. firestore.rules আগের মতোই Firestore Database > Rules-এ থাকবে; এই আপডেটে rules পরিবর্তন করা হয়নি।
+4. Render deploy করুন।
+5. Deploy-এর পর customer login, own order history, rank progress, Premium lock এবং mobile layout পরীক্ষা করুন।
+
+পরীক্ষার অবস্থা:
+- ZIP archive integrity পরীক্ষা করা হয়েছে।
+- npm install network timeout হওয়ায় production build এবং live Firebase/Render test সম্পন্ন করা যায়নি।
