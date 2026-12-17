@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://topup.onrender.com/sitemap.xml
+Sitemap: https://mn-topup.onrender.com/sitemap.xml
