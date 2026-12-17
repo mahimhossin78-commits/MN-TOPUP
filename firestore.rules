@@ -2,16 +2,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    // Owner UID is preconfigured for this MN TOPUP deployment.
     function isAdmin() { return signedIn() && request.auth.uid == 'tdrsMNSN34NtVDeK1TmFgEo4ynM2'; }
-
     match /products/{id} {
       allow read: if resource.data.active == true || isAdmin();
       allow create, update, delete: if isAdmin();
     }
-
-    // A transaction reference can be claimed only once. The claim and order must
-    // be created together in one Firestore transaction (getAfter checks both writes).
     match /orders/{id} {
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
@@ -27,7 +22,6 @@ service cloud.firestore {
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
       allow update, delete: if isAdmin();
     }
-
     match /transactionClaims/{claimId} {
       allow get: if signedIn();
       allow list: if false;
@@ -38,7 +32,11 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.transactionClaimId == claimId;
       allow update, delete: if isAdmin();
     }
-
+    // Public feed has only display name, package, price and final status.
+    match /publicOrderFeed/{orderId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
     match /paymentSettings/{id} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
@@ -51,19 +49,11 @@ service cloud.firestore {
       allow read: if id == 'orders';
       allow create, update, delete: if isAdmin();
     }
-
-    // Public activity contains only a display name, package, amount and final status.
-    // Never store email, phone, Player ID, transaction reference or UID in this collection.
-    match /publicOrderFeed/{orderId} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
-    }
     match /users/{uid} {
       allow create: if signedIn() && request.auth.uid == uid;
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow update: if signedIn() && request.auth.uid == uid
-        && !request.resource.data.diff(resource.data).affectedKeys()
-          .hasAny(['role','balance','isAdmin']);
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role','balance','isAdmin']);
       allow delete: if isAdmin();
     }
   }
