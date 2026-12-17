@@ -21,7 +21,7 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/transactionClaims/$(request.resource.data.transactionClaimId)).data.orderId == id
         && getAfter(/databases/$(database)/documents/transactionClaims/$(request.resource.data.transactionClaimId)).data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly([
-          'uid','email','playerId','serverId','productId','productName',
+          'uid','email','customerName','playerId','serverId','productId','productName',
           'price','paymentMethod','transactionReference','transactionClaimId','status','createdAt'
         ]);
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
@@ -49,6 +49,13 @@ service cloud.firestore {
     }
     match /publicStats/{id} {
       allow read: if id == 'orders';
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Public activity contains only a display name, package, amount and final status.
+    // Never store email, phone, Player ID, transaction reference or UID in this collection.
+    match /publicOrderFeed/{orderId} {
+      allow read: if true;
       allow create, update, delete: if isAdmin();
     }
     match /users/{uid} {
