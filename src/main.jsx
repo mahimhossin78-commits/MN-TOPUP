@@ -14,7 +14,7 @@ import {
 } from "firebase/auth";
 import {
   getFirestore, collection, addDoc, getDocs, getDoc, getCountFromServer, onSnapshot, query, where,
-  serverTimestamp, doc, setDoc, updateDoc, deleteDoc, runTransaction
+  serverTimestamp, doc, setDoc, updateDoc, deleteDoc, runTransaction, writeBatch
 } from "firebase/firestore";
 import "./style.css";
 
@@ -210,9 +210,10 @@ function App() {
         for (let i=0; i<finalOrders.length; i+=400) {
           const batchRows = finalOrders.slice(i,i+400);
           await Promise.all(batchRows.map(order => setDoc(doc(db,"publicOrderFeed",order.id),{
-            customerName:String(order.customerName || "MN TOPUP Customer").slice(0,40),
-            productName:String(order.productName || "Free Fire Top-up").slice(0,90),
-            price:Number(order.price || 0),
+            customerId:`MN-${String(order.uid || order.userId || order.id).slice(-6).toUpperCase()}`,
+            customerName:String(order.customerName || order.displayName || "MN TOPUP Customer").slice(0,40),
+            productName:String(order.productName || order.packageName || "Free Fire Top-up").slice(0,90),
+            price:Number(order.price ?? order.amount ?? 0),
             status:order.status,
             createdAt:order.createdAt || serverTimestamp(),
             updatedAt:order.updatedAt || order.createdAt || serverTimestamp()
@@ -232,7 +233,8 @@ function App() {
   useEffect(() => {
     if (!db) return undefined;
     return onSnapshot(collection(db,"publicOrderFeed"), snapshot => {
-      const rows = snapshot.docs.map(item=>({id:item.id,...item.data()}));
+      const rows = snapshot.docs.map(item=>({id:item.id,...item.data()}))
+        .filter(row => row.status === "Completed" || row.status === "Rejected");
       rows.sort((a,b) => {
         const at = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : new Date(a.updatedAt || a.createdAt || 0).getTime();
         const bt = b.updatedAt?.toMillis ? b.updatedAt.toMillis() : new Date(b.updatedAt || b.createdAt || 0).getTime();
@@ -413,17 +415,16 @@ function App() {
     const orderRef = doc(db,"orders",orderId);
     const feedRef = doc(db,"publicOrderFeed",orderId);
     try {
-      // Read the order first, then save its status. The public feed write is
-      // deliberately a separate, explicit write so a failed feed permission
-      // cannot silently roll back/obscure the admin status action.
       const orderSnap = await getDoc(orderRef);
       if (!orderSnap.exists()) throw new Error("Order not found in Firestore.");
       const orderData = orderSnap.data();
-      await updateDoc(orderRef,{status,updatedAt:serverTimestamp()});
-      setOrders(current=>current.map(o=>o.id===orderId?{...o,status}:o));
+      const batch = writeBatch(db);
+      batch.update(orderRef,{status,updatedAt:serverTimestamp()});
 
       if (status === "Completed" || status === "Rejected") {
-        await setDoc(feedRef,{
+        const customerKey = String(orderData.uid || orderData.userId || orderId);
+        batch.set(feedRef,{
+          customerId:`MN-${customerKey.slice(-6).toUpperCase()}`,
           customerName:String(orderData.customerName || orderData.displayName || orderData.email?.split("@")[0] || "MN TOPUP Customer").slice(0,40),
           productName:String(orderData.productName || orderData.packageName || "Free Fire Top-up").slice(0,90),
           price:Number(orderData.price ?? orderData.amount ?? 0),
@@ -431,11 +432,16 @@ function App() {
           createdAt:orderData.createdAt || serverTimestamp(),
           updatedAt:serverTimestamp()
         },{merge:true});
-        notify(`Order ${status}: public Recent Orders list updated.`);
       } else {
-        await deleteDoc(feedRef);
-        notify(`Order status updated to ${status}. It is not a final status, so it is hidden from public Recent Orders.`);
+        batch.delete(feedRef);
       }
+
+      // Order status and public feed change together: no half-saved update.
+      await batch.commit();
+      setOrders(current=>current.map(o=>o.id===orderId?{...o,status}:o));
+      notify(status === "Completed" || status === "Rejected"
+        ? `Order ${status}: public Recent Orders list updated.`
+        : `Order status updated to ${status}. It is hidden from public Recent Orders.`);
     } catch(error) {
       console.error("Admin order update/public feed sync failed:",error);
       notify(`Order/feed update failed: ${error.code || "error"} — ${error.message}. Check Firestore Rules and Admin UID.`);
@@ -450,9 +456,10 @@ function App() {
       // Backfill older final orders into the privacy-safe public feed.
       for (let i=0;i<finalOrders.length;i+=350) {
         await Promise.all(finalOrders.slice(i,i+350).map(order=>setDoc(doc(db,"publicOrderFeed",order.id),{
-          customerName:String(order.customerName || "MN TOPUP Customer").slice(0,40),
-          productName:String(order.productName || "Free Fire Top-up").slice(0,90),
-          price:Number(order.price || 0),status:order.status,
+          customerId:`MN-${String(order.uid || order.userId || order.id).slice(-6).toUpperCase()}`,
+          customerName:String(order.customerName || order.displayName || "MN TOPUP Customer").slice(0,40),
+          productName:String(order.productName || order.packageName || "Free Fire Top-up").slice(0,90),
+          price:Number(order.price ?? order.amount ?? 0),status:order.status,
           createdAt:order.createdAt || serverTimestamp(),updatedAt:serverTimestamp()
         })));
       }
@@ -540,8 +547,8 @@ function App() {
       <section className="public-activity completed-after-cards" aria-live="polite">
         <div className="public-activity-head"><div><span className="eyebrow">CUSTOMER ORDERS · LIVE ACTIVITY</span><h2>Recent <em>Orders</em></h2><p>সর্বশেষ সম্পন্ন ও বাতিল অর্ডারের আপডেট সবার জন্য লাইভ।</p></div><span className="live-pill"><i/> LIVE</span></div>
         <div className="public-order-stats"><div><small>COMPLETED</small><b>{completedCount.toLocaleString("en-BD")}</b></div><div><small>REJECTED</small><b>{rejectedCount.toLocaleString("en-BD")}</b></div><div><small>TOTAL FINAL</small><b>{(completedCount+rejectedCount).toLocaleString("en-BD")}</b></div></div>
-        <div className="public-activity-list">{publicOrderActivity.length ? publicOrderActivity.slice(0,10).map((item,index)=><article className="public-activity-row" key={item.id}><span className="public-order-avatar">{String(item.customerName||"C").trim().charAt(0).toUpperCase()}</span><div className="public-order-person"><b>{item.customerName || "MN TOPUP Customer"}</b><small>Order #{String(item.id).slice(0,8).toUpperCase()} · Package: {item.productName || "Free Fire Top-up"}</small></div><strong>{money(item.price)}</strong><span className={`public-order-status ${String(item.status).toLowerCase()}`}>{item.status === "Completed" ? "✓ Done" : "✕ Rejected"}</span></article>) : <div className="public-activity-empty">এখনো কোনো অর্ডার Completed বা Rejected হয়নি। অর্ডারের স্ট্যাটাস আপডেট হলে এখানে লাইভ দেখাবে।</div>}</div>
-        <div className="public-activity-foot">শুধু কাস্টমারের প্রদর্শিত নাম, প্যাকেজ, মূল্য ও চূড়ান্ত স্ট্যাটাস দেখানো হয়।</div>
+        <div className="public-activity-list">{publicOrderActivity.length ? publicOrderActivity.slice(0,30).map((item,index)=><article className="public-activity-row" key={item.id}><span className="public-order-avatar">{String(item.customerName||"C").trim().charAt(0).toUpperCase()}</span><div className="public-order-person"><b>{item.customerName || "MN TOPUP Customer"}</b><small>Customer ID: {item.customerId || `MN-${String(item.id).slice(-6).toUpperCase()}`} · Package: {item.productName || "Free Fire Top-up"}</small></div><strong>{money(item.price)}</strong><span className={`public-order-status ${String(item.status).toLowerCase()}`}>{item.status === "Completed" ? "✓ Completed" : "✕ Rejected"}</span></article>) : <div className="public-activity-empty">এখনো কোনো অর্ডার Completed বা Rejected হয়নি। অর্ডারের স্ট্যাটাস আপডেট হলে এখানে লাইভ দেখাবে।</div>}</div>
+        <div className="public-activity-foot">প্রতিটি চূড়ান্ত অর্ডারে কাস্টমার আইডি, নাম, প্যাকেজ, মূল্য ও Completed/Rejected স্ট্যাটাস দেখানো হয়।</div>
       </section>
       {user&&<section className="section recent-orders" id="orders"><div className="section-title"><div><div className="eyebrow">YOUR ACCOUNT · LIVE</div><h2>Recent <em>Orders</em></h2></div><button className="btn-quiet" onClick={()=>{setProfileDrawer(true);setProfileTab("orders")}}>View all <ArrowRight size={15}/></button></div>{orders.length?<div className="recent-order-list">{orders.slice(0,8).map(order=><article className="recent-order-item" key={order.id}><div className="recent-order-mark"><Package size={18}/></div><div className="recent-order-info"><b>{order.productName}</b><small>{order.id.slice(0,10)} · {order.playerId?`Player ID: ${order.playerId}`:"Order"}</small></div><strong>{money(order.price)}</strong><span className={`recent-status ${String(order.status||"Pending").toLowerCase()}`}>{order.status||"Pending"}</span></article>)}</div>:<div className="empty">You haven't placed an order yet.</div>}</section>}
       {user&&profileDrawer&&<div className="profile-backdrop" onMouseDown={e=>e.target===e.currentTarget&&setProfileDrawer(false)}><aside className="profile-drawer"><button className="profile-close" onClick={()=>setProfileDrawer(false)}><X/></button><div className="profile-drawer-head"><div className="profile-avatar"><UserRound size={27}/></div><div><b>{user.displayName||user.email?.split("@")[0]}</b><small>{user.email}</small><span className="profile-verified"><BadgeCheck size={13}/> Account active</span></div></div><nav className="profile-menu">{[{id:"account",label:"My Account",icon:<LayoutDashboard size={17}/>},{id:"orders",label:"My Orders",icon:<Package size={17}/>},{id:"codes",label:"My Codes",icon:<BadgeCheck size={17}/>},{id:"transactions",label:"My Transaction",icon:<Wallet size={17}/>},{id:"add",label:"Add Money",icon:<Plus size={17}/>},{id:"contact",label:"Contact Us",icon:<MessageCircle size={17}/>},{id:"support",label:"Support",icon:<Headphones size={17}/>}].map(item=><button key={item.id} className={profileTab===item.id?"active":""} onClick={()=>setProfileTab(item.id)}>{item.icon}{item.label}<ArrowRight size={14}/></button>)}{isAdmin&&<button onClick={()=>{setProfileDrawer(false);document.getElementById("admin")?.scrollIntoView({behavior:"smooth"})}}><LayoutDashboard size={17}/>Admin Panel<ArrowRight size={14}/></button>}<button onClick={logout}><LogOut size={17}/>Logout</button></nav><div className="profile-drawer-content">{profileTab==="account"&&<><div className="profile-summary-card"><span className="eyebrow">CURRENT RANK</span><h2>{currentRank.name}</h2><b>{money(completedSpend)} completed spend</b><div className="rank-progress"><i style={{width:`${nextRank?Math.min(100,((completedSpend-currentRank.min)/(nextRank.min-currentRank.min))*100):100}%`}}/></div><small>{nextRank?`${money(Math.max(0,nextRank.min-completedSpend))} more to ${nextRank.name}`:"Highest rank unlocked"}</small></div><div className="profile-stats"><div><b>{orders.length}</b><small>Orders</small></div><div><b>{orders.filter(o=>o.status==="Completed").length}</b><small>Completed</small></div><div><b>{money(completedSpend)}</b><small>Total spend</small></div></div><div className="rank-journey"><h3>Rank Journey</h3>{ranks.map((rank,i)=><div className={`rank-line ${i===currentRankIndex?"current":""}`} key={rank.name}><span>{i+1}</span><div><b>{rank.name}</b><small>{rank.min.toLocaleString("en-BD")} – {Number.isFinite(rank.max)?rank.max.toLocaleString("en-BD"):"∞"} Tk</small></div><em>{i<currentRankIndex?"Unlocked":i===currentRankIndex?"Current":"Locked"}</em></div>)}</div></>}{profileTab==="orders"&&<><h3>My Orders</h3>{orders.length?orders.map(o=><div className="drawer-list-row" key={o.id}><b>{o.productName}</b><span>{money(o.price)} · {o.status}</span></div>):<p className="muted">No orders yet.</p>}</>}{profileTab==="codes"&&<><h3>My Codes</h3><p className="muted">আপনার জন্য কোনো কোড ইস্যু করা হয়নি।</p></>}{profileTab==="transactions"&&<><h3>My Transaction</h3><p className="muted">আপনার অর্ডারের পেমেন্ট রেফারেন্স অর্ডার হিস্টরিতে সংরক্ষিত থাকে।</p>{orders.map(o=><div className="drawer-list-row" key={o.id}><b>{o.paymentMethod||"Payment"}</b><span>{o.transactionReference||"—"} · {o.status}</span></div>)}</>}{profileTab==="add"&&<><h3>Add Money</h3><p className="muted">Wallet balance / Add Money এখনো Firebase-এ নিরাপদভাবে সেটআপ করা নেই। তাই ভুল ব্যালেন্স দেখানো বা টাকা যোগ হয়েছে বলা হচ্ছে না।</p></>}{profileTab==="contact"&&<><h3>Contact Us</h3><p className="muted">সাপোর্টের জন্য নিচের Support অপশন ব্যবহার করুন।</p></>}{profileTab==="support"&&<><h3>Support</h3>{supportSettings.enabled&&<div className="support-drawer-links">{supportSettings.whatsappUrl&&<a href={supportSettings.whatsappUrl} target="_blank" rel="noreferrer">WhatsApp Support</a>}{supportSettings.telegramUrl&&<a href={supportSettings.telegramUrl} target="_blank" rel="noreferrer">Telegram Support</a>}</div>}</>}</div><button className="profile-signout" onClick={logout}><LogOut size={16}/> Sign out</button></aside></div>}
