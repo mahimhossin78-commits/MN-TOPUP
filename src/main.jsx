@@ -410,28 +410,36 @@ function App() {
 
   async function adminUpdateOrder(orderId,status) {
     if (!isAdmin || !db) return notify("Owner account and Firebase are required.");
+    const orderRef = doc(db,"orders",orderId);
+    const feedRef = doc(db,"publicOrderFeed",orderId);
     try {
-      const orderRef = doc(db,"orders",orderId);
-      const feedRef = doc(db,"publicOrderFeed",orderId);
-      await runTransaction(db, async transaction => {
-        const orderSnap = await transaction.get(orderRef);
-        if (!orderSnap.exists()) throw new Error("Order not found.");
-        const orderData = orderSnap.data();
-        transaction.update(orderRef,{status});
-        if (status === "Completed" || status === "Rejected") {
-          transaction.set(feedRef,{
-            customerName:String(orderData.customerName || "MN TOPUP Customer").slice(0,40),
-            productName:String(orderData.productName || "Free Fire Top-up").slice(0,90),
-            price:Number(orderData.price || 0),status,
-            createdAt:orderData.createdAt || serverTimestamp(),updatedAt:serverTimestamp()
-          });
-        } else {
-          transaction.delete(feedRef);
-        }
-      });
+      // Read the order first, then save its status. The public feed write is
+      // deliberately a separate, explicit write so a failed feed permission
+      // cannot silently roll back/obscure the admin status action.
+      const orderSnap = await getDoc(orderRef);
+      if (!orderSnap.exists()) throw new Error("Order not found in Firestore.");
+      const orderData = orderSnap.data();
+      await updateDoc(orderRef,{status,updatedAt:serverTimestamp()});
       setOrders(current=>current.map(o=>o.id===orderId?{...o,status}:o));
-      notify("Order status updated and public activity refreshed.");
-    } catch(error) { notify(error.message); }
+
+      if (status === "Completed" || status === "Rejected") {
+        await setDoc(feedRef,{
+          customerName:String(orderData.customerName || orderData.displayName || orderData.email?.split("@")[0] || "MN TOPUP Customer").slice(0,40),
+          productName:String(orderData.productName || orderData.packageName || "Free Fire Top-up").slice(0,90),
+          price:Number(orderData.price ?? orderData.amount ?? 0),
+          status,
+          createdAt:orderData.createdAt || serverTimestamp(),
+          updatedAt:serverTimestamp()
+        },{merge:true});
+        notify(`Order ${status}: public Recent Orders list updated.`);
+      } else {
+        await deleteDoc(feedRef);
+        notify(`Order status updated to ${status}. It is not a final status, so it is hidden from public Recent Orders.`);
+      }
+    } catch(error) {
+      console.error("Admin order update/public feed sync failed:",error);
+      notify(`Order/feed update failed: ${error.code || "error"} — ${error.message}. Check Firestore Rules and Admin UID.`);
+    }
   }
 
   async function syncCompletedCount() {
