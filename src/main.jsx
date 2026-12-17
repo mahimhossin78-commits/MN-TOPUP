@@ -196,6 +196,37 @@ function App() {
     return () => stopOrders();
   },[user,isAdmin]);
 
+  // Automatically backfill older Completed/Rejected orders when the owner signs in.
+  // The public counter and public list must use the same final-order dataset.
+  useEffect(() => {
+    if (!db || !isAdmin) return undefined;
+    let cancelled = false;
+    (async () => {
+      try {
+        const snapshot = await getDocs(collection(db,"orders"));
+        const finalOrders = snapshot.docs
+          .map(item => ({id:item.id,...item.data()}))
+          .filter(order => order.status === "Completed" || order.status === "Rejected");
+        for (let i=0; i<finalOrders.length; i+=400) {
+          const batchRows = finalOrders.slice(i,i+400);
+          await Promise.all(batchRows.map(order => setDoc(doc(db,"publicOrderFeed",order.id),{
+            customerName:String(order.customerName || "MN TOPUP Customer").slice(0,40),
+            productName:String(order.productName || "Free Fire Top-up").slice(0,90),
+            price:Number(order.price || 0),
+            status:order.status,
+            createdAt:order.createdAt || serverTimestamp(),
+            updatedAt:order.updatedAt || order.createdAt || serverTimestamp()
+          },{merge:true})));
+        }
+        if (!cancelled) console.info(`Public activity backfill complete: ${finalOrders.length} final orders.`);
+      } catch (error) {
+        console.error("Automatic public activity backfill failed:",error);
+        if (!cancelled) notify(`Public order list sync failed: ${error.message}`);
+      }
+    })();
+    return () => { cancelled = true; };
+  },[isAdmin]);
+
   // Public, privacy-safe activity feed: only display name, package, amount and final status.
   // Never expose email, phone, Player ID, transaction reference or customer UID here.
   useEffect(() => {
@@ -234,9 +265,6 @@ function App() {
       const next={whatsappNumber:String(data.whatsappNumber||""),whatsappUrl:String(data.whatsappUrl||""),telegramUrl:String(data.telegramUrl||""),enabled:data.enabled!==false};
       setSupportSettings(next); setSupportDraft(next);
     }, error=>console.warn("Could not listen to support settings:",error.message));
-    getDoc(doc(db,"publicStats","orders")).then(snapshot => {
-      if (snapshot.exists()) setCompletedCount(Number(snapshot.data().completedOrders || 0));
-    }).catch(error=>console.warn("Could not load public order count:",error.message));
     return () => { stopPaymentSettings(); stopSupportSettings(); };
   },[]);
 
