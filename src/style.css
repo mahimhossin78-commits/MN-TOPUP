@@ -224,3 +224,11 @@
 .wallet-coming-soon{display:flex;align-items:center;gap:12px;padding:15px;border:1px solid #c4b5fd;border-radius:14px;background:linear-gradient(120deg,#f5f0ff,#fff)}
 .wallet-coming-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:#6d28d91a;color:#6d28d9}.wallet-coming-soon h3{margin:0 0 5px!important;color:#172033}.wallet-coming-soon b{font-size:9px;letter-spacing:.14em;color:#7c3aed}
 @media(prefers-reduced-motion:reduce){.public-activity-icon,.public-live-caption>i,.live-wave i,.activity-refresh.is-refreshing svg,.floating-support,.floating-support:before,.floating-support:after{animation:none!important}}
+
+
+/* Google Login and Password Reset additions */
+.google-login{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;background:#fff;color:#202124;border:1px solid #dadce0;min-height:46px;font-weight:650}
+.google-login:hover{background:#f8faff;border-color:#b8c7e6}
+.google-g{font-family:Arial,sans-serif;font-size:20px;font-weight:800;color:#4285f4;line-height:1}
+.forgot-password{display:block;width:100%;margin:10px 0 2px;color:#d66b91;text-align:center;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.forgot-password:disabled{opacity:.55;cursor:not-allowed}

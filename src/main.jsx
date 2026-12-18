@@ -10,7 +10,8 @@ import {
 } from "firebase/app";
 import {
   getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
-  signInWithEmailAndPassword, signOut, updateProfile
+  signInWithEmailAndPassword, signOut, updateProfile,
+  GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail
 } from "firebase/auth";
 import {
   getFirestore, collection, addDoc, getDocs, getDoc, getCountFromServer, onSnapshot, query, where,
@@ -301,6 +302,46 @@ function App() {
     {id:"friday-offer",eyebrow:"09 / FRIDAY ONLY",title:"Friday Offer",items:shownProducts.filter(p=>p.category==="friday-offer")}
   ];
 
+  function authErrorMessage(error) {
+    const code = error?.code || "";
+    const messages = {
+      "auth/invalid-credential": "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।",
+      "auth/wrong-password": "পাসওয়ার্ড সঠিক নয়। সঠিক পাসওয়ার্ড দিয়ে চেষ্টা করুন।",
+      "auth/user-not-found": "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
+      "auth/invalid-email": "সঠিক ইমেইল ঠিকানা লিখুন।",
+      "auth/too-many-requests": "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+      "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+      "auth/popup-closed-by-user": "Google লগইন বাতিল করা হয়েছে।",
+      "auth/popup-blocked": "ব্রাউজার পপ-আপ ব্লক করেছে। পপ-আপ অনুমতি দিয়ে আবার চেষ্টা করুন.",
+      "auth/account-exists-with-different-credential": "এই ইমেইল অন্য লগইন পদ্ধতিতে নিবন্ধিত। ইমেইল-পাসওয়ার্ড দিয়ে প্রবেশ করুন।"
+    };
+    return messages[code] || "লগইন করা যায়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।";
+  }
+
+  async function handleGoogleSignIn() {
+    if (!auth) return notify("Firebase configuration পাওয়া যায়নি।");
+    setBusy(true);
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      await signInWithPopup(auth, provider);
+      notify("Google দিয়ে সফলভাবে লগইন হয়েছে।");
+      setAuthOpen(false);
+    } catch (error) { notify(authErrorMessage(error)); }
+    finally { setBusy(false); }
+  }
+
+  async function handlePasswordReset() {
+    if (!auth) return notify("Firebase configuration পাওয়া যায়নি।");
+    if (!email.trim()) return notify("পাসওয়ার্ড রিসেট লিংক পেতে আগে Email address লিখুন।");
+    setBusy(true);
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+      notify("পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে। Inbox/Spam দেখুন।");
+    } catch (error) { notify(authErrorMessage(error)); }
+    finally { setBusy(false); }
+  }
+
   async function handleAuth(event) {
     event.preventDefault();
     if (!auth) return notify("Firebase is not configured. Add your Firebase web-app settings first.");
@@ -579,7 +620,7 @@ function App() {
 
     {cart.length>0&&<div className="cart-bar"><span>{cart.length} item(s) · <b>{money(total)}</b></span><button onClick={()=>{if(selectedPackage){setDetailOpen(true)}else if(cart[0]){setSelectedPackage(cart[0]);setDetailOpen(true)}else setCheckoutOpen(true)}}>Checkout <ArrowRight size={16}/></button></div>}
 
-    {authOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setAuthOpen(false)}><div className="modal"><button className="close" onClick={()=>setAuthOpen(false)}><X/></button><div className="modal-logo"><Zap fill="currentColor"/></div><div className="eyebrow">MN TOPUP ACCOUNT</div><h2>{authMode==="login"?"Welcome back":"Create account"}</h2><p className="muted">{authMode==="login"?"Sign in to access your order history.":"Create an account to place and track orders."}</p><form onSubmit={handleAuth} className="form">{authMode==="register"&&<label>Full name<input required value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="Your name"/></label>}<label>Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/></label><label>Password<input required minLength="6" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 6 characters"/></label><button className="btn-primary wide" disabled={busy}>{busy?"Please wait...":authMode==="login"?"Sign in":"Create account"} <ArrowRight size={16}/></button></form><button className="switch" onClick={()=>setAuthMode(authMode==="login"?"register":"login")}>{authMode==="login"?"New customer? Create an account":"Already registered? Sign in"}</button>{!firebaseReady&&<p className="warning">Demo preview: add Firebase configuration to activate real login and database features.</p>}</div></div>}
+    {authOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setAuthOpen(false)}><div className="modal"><button className="close" onClick={()=>setAuthOpen(false)}><X/></button><div className="modal-logo"><Zap fill="currentColor"/></div><div className="eyebrow">MN TOPUP ACCOUNT</div><h2>{authMode==="login"?"Welcome back":"Create account"}</h2><p className="muted">{authMode==="login"?"Sign in to access your order history.":"Create an account to place and track orders."}</p><form onSubmit={handleAuth} className="form">{authMode==="register"&&<label>Full name<input required value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="Your name"/></label>}<label>Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/></label><label>Password<input required minLength="6" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 6 characters"/></label><button className="btn-primary wide" disabled={busy}>{busy?"Please wait...":authMode==="login"?"Sign in":"Create account"} <ArrowRight size={16}/></button></form>{authMode==="login"&&<><button type="button" className="btn-outline wide google-login" disabled={busy} onClick={handleGoogleSignIn}><span className="google-g">G</span> Continue with Google</button><button type="button" className="switch forgot-password" disabled={busy} onClick={handlePasswordReset}>পাসওয়ার্ড ভুলে গেছেন? পাসওয়ার্ড রিসেট করুন</button></>}<button className="switch" onClick={()=>setAuthMode(authMode==="login"?"register":"login")}>{authMode==="login"?"New customer? Create an account":"Already registered? Sign in"}</button>{!firebaseReady&&<p className="warning">Demo preview: add Firebase configuration to activate real login and database features.</p>}</div></div>}
 
     {checkoutOpen&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setCheckoutOpen(false)}><div className="modal checkout"><button className="close" onClick={()=>setCheckoutOpen(false)}><X/></button><div className="eyebrow">STEP 4 / INSTANT PAYMENT</div><h2>Confirm your <em>payment</em></h2><p className="muted">Check the payment number and send the exact amount using your selected method.</p><div className="checkout-lines">{cart.map((item,index)=><div key={index}><span>{item.name}</span><b>{money(item.price)}</b><button onClick={()=>setCart(c=>c.filter((_,i)=>i!==index))}><Trash2 size={14}/></button></div>)}</div><div className="total"><span>Total</span><b>{money(total)}</b></div><form onSubmit={submitOrder} className="form"><div className="checkout-account-summary"><span>Player / Guild ID</span><b>{playerId || "Not entered"}</b>{serverId&&<small>Server / Zone: {serverId}</small>}</div>{activePaymentMethods.length===0?<p className="warning">No payment method is available right now. Please contact support.</p>:<><label>Payment method<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)}>{activePaymentMethods.map(method=><option key={method}>{method}</option>)}</select></label><div className="payment-instructions"><b><span className={paymentMethod==="bKash"?"method-logo bkash-logo":"method-logo nagad-logo"}>{paymentMethod}</span> {paymentMethod} · Send Money</b><div className="payment-number-line"><span>{paymentSettings[paymentMethod]?.number||"Not available"}</span><button type="button" onClick={copyPaymentNumber} disabled={!paymentSettings[paymentMethod]?.number}><Copy size={14}/> Copy</button></div><ol><li>{paymentMethod} অ্যাপে Send Money নির্বাচন করুন।</li><li>নম্বরটি কপি করে পেস্ট করুন।</li><li>ঠিক <b>{money(total)}</b> টাকা পাঠান।</li><li>পেমেন্ট সফল হলে Transaction ID সংগ্রহ করে নিচে লিখুন।</li></ol><small>PIN, OTP বা পাসওয়ার্ড দেবেন না। পেমেন্ট স্বয়ংক্রিয়ভাবে যাচাই হয় না; Admin যাচাই করবেন।</small></div><label>Transaction ID / TrxID <small>পেমেন্টের পর আবশ্যক</small><input required value={transactionReference} onChange={e=>setTransactionReference(e.target.value)} placeholder="এখানে Transaction ID লিখুন" autoComplete="off"/></label><p className="warning">Manual payment request: an admin must verify the transaction before processing. Never share your PIN, OTP or account password.</p><button className="btn-primary wide" disabled={busy||!cart.length||!activePaymentMethods.includes(paymentMethod)}>{busy?"Submitting...":`Submit order · ${money(total)}`} <ArrowRight size={16}/></button></>}</form></div></div>}
 
