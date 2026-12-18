@@ -29,3 +29,12 @@ GitHub আপলোড:
 পরীক্ষার অবস্থা:
 - ZIP archive integrity পরীক্ষা করা হয়েছে।
 - npm install network timeout হওয়ায় production build এবং live Firebase/Render test সম্পন্ন করা যায়নি।
+
+
+
+আপডেট ২০২৬-১২-১৮ — Recent Orders ও Support UI
+- Recent Orders হেডারে সাদা/গোলাপি Shopping Bag আইকন, সবুজ Live pulse/wave এবং গোল Refresh বাটন যোগ করা হয়েছে।
+- Refresh বাটন publicOrderFeed থেকে সর্বশেষ Completed/Rejected অর্ডার পুনরায় লোড করে; Firestore realtime listener আগের মতোই চালু থাকে।
+- Public order list-এ আর ৩০টি অর্ডারের hard limit নেই। সব final order একই তালিকায় থাকবে; তালিকার দৃশ্যমান অংশ প্রায় ১০টি row, বাকিগুলো তালিকার ভেতরে scroll করে দেখা যাবে।
+- Floating Support বাটনে purple premium glow/ripple/float animation এবং Headphones icon যোগ করা হয়েছে। আগের Telegram/WhatsApp support popup ও settings অপরিবর্তিত।
+- Firebase schema, order status logic, product catalogue, wallet behavior এবং customer/order data পরিবর্তন করা হয়নি।
