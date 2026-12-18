@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import {
   ArrowRight, Search, ShoppingCart, UserRound, Menu, X, Zap, ShieldCheck,
   Headphones, ChevronDown, Gamepad2, Sparkles, CheckCircle2, Wallet,
-  Package, LogOut, LayoutDashboard, Plus, Trash2, MessageCircle, Flame, BadgeCheck, Copy
+  Package, LogOut, LayoutDashboard, Plus, Trash2, MessageCircle, Flame, BadgeCheck, Copy, ShoppingBag, RefreshCw
 } from "lucide-react";
 import {
   initializeApp
@@ -121,6 +121,7 @@ function App() {
   const [completedCount,setCompletedCount] = useState(0);
   const [rejectedCount,setRejectedCount] = useState(0);
   const [publicOrderActivity,setPublicOrderActivity] = useState([]);
+  const [activityRefreshing,setActivityRefreshing] = useState(false);
   const [checkoutOpen,setCheckoutOpen] = useState(false);
   const [detailOpen,setDetailOpen] = useState(false);
   const [selectedPackage,setSelectedPackage] = useState(null);
@@ -545,9 +546,15 @@ function App() {
       </section>
 
       <section className="public-activity completed-after-cards" aria-live="polite">
-        <div className="public-activity-head"><div><span className="eyebrow">CUSTOMER ORDERS · LIVE ACTIVITY</span><h2>Recent <em>Orders</em></h2><p>সর্বশেষ সম্পন্ন ও বাতিল অর্ডারের আপডেট সবার জন্য লাইভ।</p></div><span className="live-pill"><i/> LIVE</span></div>
+        <div className="public-activity-head">
+          <div className="public-activity-title">
+            <span className="public-activity-icon"><ShoppingBag size={27}/></span>
+            <div><h2>Recent Orders</h2><span className="public-live-caption"><i/> Live <span className="live-wave"><i/><i/><i/><i/></span></span></div>
+          </div>
+          <button className={`activity-refresh ${activityRefreshing?"is-refreshing":""}`} type="button" aria-label="Refresh recent orders" title="Refresh recent orders" disabled={activityRefreshing} onClick={async()=>{if(!db)return;setActivityRefreshing(true);try{const snap=await getDocs(collection(db,"publicOrderFeed"));const rows=snap.docs.map(item=>({id:item.id,...item.data()})).filter(row=>row.status==="Completed"||row.status==="Rejected");rows.sort((a,b)=>{const at=a.updatedAt?.toMillis?a.updatedAt.toMillis():new Date(a.updatedAt||a.createdAt||0).getTime();const bt=b.updatedAt?.toMillis?b.updatedAt.toMillis():new Date(b.updatedAt||b.createdAt||0).getTime();return bt-at;});setPublicOrderActivity(rows);setCompletedCount(rows.filter(row=>row.status==="Completed").length);setRejectedCount(rows.filter(row=>row.status==="Rejected").length);}catch(error){notify(`Refresh failed: ${error.message}`);}finally{setActivityRefreshing(false);}}}><RefreshCw size={22}/></button>
+        </div>
         <div className="public-order-stats"><div><small>COMPLETED</small><b>{completedCount.toLocaleString("en-BD")}</b></div><div><small>REJECTED</small><b>{rejectedCount.toLocaleString("en-BD")}</b></div><div><small>TOTAL FINAL</small><b>{(completedCount+rejectedCount).toLocaleString("en-BD")}</b></div></div>
-        <div className="public-activity-list">{publicOrderActivity.length ? publicOrderActivity.slice(0,30).map((item,index)=><article className="public-activity-row" key={item.id}><span className="public-order-avatar">{String(item.customerName||"C").trim().charAt(0).toUpperCase()}</span><div className="public-order-person"><b>{item.customerName || "MN TOPUP Customer"}</b><small>Customer ID: {item.customerId || `MN-${String(item.id).slice(-6).toUpperCase()}`} · Package: {item.productName || "Free Fire Top-up"}</small></div><strong>{money(item.price)}</strong><span className={`public-order-status ${String(item.status).toLowerCase()}`}>{item.status === "Completed" ? "✓ Completed" : "✕ Rejected"}</span></article>) : <div className="public-activity-empty">এখনো কোনো অর্ডার Completed বা Rejected হয়নি। অর্ডারের স্ট্যাটাস আপডেট হলে এখানে লাইভ দেখাবে।</div>}</div>
+        <div className="public-activity-list">{publicOrderActivity.length ? publicOrderActivity.map((item,index)=><article className="public-activity-row" key={item.id}><span className="public-order-avatar">{String(item.customerName||"C").trim().charAt(0).toUpperCase()}</span><div className="public-order-person"><b>{item.customerName || "MN TOPUP Customer"}</b><small>Customer ID: {item.customerId || `MN-${String(item.id).slice(-6).toUpperCase()}`} · Package: {item.productName || "Free Fire Top-up"}</small></div><strong>{money(item.price)}</strong><span className={`public-order-status ${String(item.status).toLowerCase()}`}>{item.status === "Completed" ? "✓ Completed" : "✕ Rejected"}</span></article>) : <div className="public-activity-empty">এখনো কোনো অর্ডার Completed বা Rejected হয়নি। অর্ডারের স্ট্যাটাস আপডেট হলে এখানে লাইভ দেখাবে।</div>}</div>
         <div className="public-activity-foot">প্রতিটি চূড়ান্ত অর্ডারে কাস্টমার আইডি, নাম, প্যাকেজ, মূল্য ও Completed/Rejected স্ট্যাটাস দেখানো হয়।</div>
       </section>
       {user&&<section className="section recent-orders" id="orders"><div className="section-title"><div><div className="eyebrow">YOUR ACCOUNT · LIVE</div><h2>Recent <em>Orders</em></h2></div><button className="btn-quiet" onClick={()=>{setProfileDrawer(true);setProfileTab("orders")}}>View all <ArrowRight size={15}/></button></div>{orders.length?<div className="recent-order-list">{orders.slice(0,8).map(order=><article className="recent-order-item" key={order.id}><div className="recent-order-mark"><Package size={18}/></div><div className="recent-order-info"><b>{order.productName}</b><small>{order.id.slice(0,10)} · {order.playerId?`Player ID: ${order.playerId}`:"Order"}</small></div><strong>{money(order.price)}</strong><span className={`recent-status ${String(order.status||"Pending").toLowerCase()}`}>{order.status||"Pending"}</span></article>)}</div>:<div className="empty">You haven't placed an order yet.</div>}</section>}
@@ -578,7 +585,7 @@ function App() {
 
     {orderSuccess&&<div className="overlay"><div className="modal order-success-modal"><div className="success-check"><CheckCircle2 size={42}/></div><div className="eyebrow">MN TOPUP · ORDER RECEIVED</div><h2>Order <em>Submitted!</em></h2><p>Your order has been received and is now Pending. You can track its status from My Orders.</p><button className="btn-primary wide" onClick={()=>setOrderSuccess(false)}>Continue <ArrowRight size={16}/></button></div></div>}
 
-    <div className="floating-support-wrap">{supportOpen&&<div className="support-pop"><b>MN TOPUP Support</b>{supportSettings.enabled&&supportSettings.telegramUrl?<a href={supportSettings.telegramUrl} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Telegram</a>:<button type="button" disabled><MessageCircle size={16}/> Telegram · link not set</button>}{supportSettings.enabled&&(supportSettings.whatsappUrl||supportSettings.whatsappNumber)?<a href={supportSettings.whatsappUrl || `https://wa.me/${supportSettings.whatsappNumber.replace(/\D/g,"")}`} target="_blank" rel="noreferrer"><MessageCircle size={16}/> WhatsApp</a>:<button type="button" disabled><MessageCircle size={16}/> WhatsApp · link not set</button>}<small>Official support links are owner-configured.</small></div>}<button className="floating-support" onClick={()=>setSupportOpen(v=>!v)} aria-label="Open support"><MessageCircle size={24}/><i></i></button></div>
+    <div className="floating-support-wrap">{supportOpen&&<div className="support-pop"><b>MN TOPUP Support</b>{supportSettings.enabled&&supportSettings.telegramUrl?<a href={supportSettings.telegramUrl} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Telegram</a>:<button type="button" disabled><MessageCircle size={16}/> Telegram · link not set</button>}{supportSettings.enabled&&(supportSettings.whatsappUrl||supportSettings.whatsappNumber)?<a href={supportSettings.whatsappUrl || `https://wa.me/${supportSettings.whatsappNumber.replace(/\D/g,"")}`} target="_blank" rel="noreferrer"><MessageCircle size={16}/> WhatsApp</a>:<button type="button" disabled><MessageCircle size={16}/> WhatsApp · link not set</button>}<small>Official support links are owner-configured.</small></div>}<button className="floating-support" onClick={()=>setSupportOpen(v=>!v)} aria-label="Open support"><Headphones size={25}/><i></i></button></div>
     {toast&&<div className="toast"><CheckCircle2 size={17}/>{toast}<button onClick={()=>setToast("")}><X size={14}/></button></div>}
     <div className="mode-note">{firebaseReady?"Firebase configured":"Preview mode — Firebase setup required"}</div>
   </div>;
